@@ -1,6 +1,6 @@
 # Skystrike
 
-A standalone browser-based 3D jet combat game built with JavaScript and Three.js. Choose the A-10 Warthog, F-22 Raptor, F-35 Lightning II, Falcon, or Wraith; raid three enemy bases and defeat six interceptors. The current version includes detailed aircraft and base models, smoke and explosion effects, harder enemy defenses, and 6× player armor and weapon damage.
+A standalone browser-based 3D jet combat game built with JavaScript and Three.js. Choose the A-10 Warthog, F-22 Raptor, F-35 Lightning II, Falcon, or Wraith; raid three enemy bases and defeat twelve interceptors. The current version includes detailed aircraft and base models, smoke and explosion effects, harder enemy defenses, and 6× player armor and weapon damage.
 
 ## Play in your browser
 
@@ -83,6 +83,8 @@ Original procedural coastal scenery inspired by the landscape presentation in [G
 
 ## Difficulty tuning
 
-The current Very Hard sortie has six interceptors with 150 hull each and base targets with 240/220/300 hull. Enemy guns fire every 0.65 seconds on the ground and 0.48 seconds in attack passes. Radar batteries launch every 6–8 seconds with at most four enemy missiles active. Enemy missiles fly at 380 game units per second and turn at 0.46 radians per second. Enemy gun hits deal 15 damage and missiles deal 42, before the selected aircraft's damage reduction. Interceptors attack at 295 game units per second.
+Extreme difficulty doubles the defenders to twelve interceptors with 420 hull each. Hangars, fuel targets, and radar towers have 1200/1000/1500 hull, so raids require repeated hits. Enemy guns fire every 0.42 seconds on the ground and 0.28 seconds during aircraft attack passes; gun hits deal 30 damage before aircraft damage reduction.
 
-Player 6× armor and firepower, missile sensitivity, takeoff protection, and enemy breakaway timing are preserved.
+Radar batteries launch every 3.5–5.5 seconds within 3.2 km. Interceptors can launch missiles while facing the player during an attack pass, every 6–8 seconds within 2.6 km. There are at most six enemy missiles active. They deal 90 damage, fly at 440 game units per second, and turn at 0.6 radians per second. Radar destruction stops ground launches; surviving interceptors remain a missile threat.
+
+Interceptors attack at 340 game units per second and regroup for 4.5–6 seconds between passes. They still break off after 1.5 seconds of close tail pursuit. Player 6× armor and firepower, missile sensitivity, takeoff protection, and repair/rearm at base are preserved. Enemy gun projectiles expire after four seconds to bound rendering cost under heavier fire.
