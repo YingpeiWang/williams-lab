@@ -83,4 +83,6 @@ Original procedural coastal scenery inspired by the landscape presentation in [G
 
 ## Difficulty tuning
 
-Enemy guns fire about 12% more often, radar batteries launch missiles about 10% more often, and interceptors fly about 6% faster during attack passes. Player armor, firepower, missile sensitivity, enemy breakaway timing, and the three-missile threat limit are unchanged.
+The current Very Hard sortie has six interceptors with 150 hull each and base targets with 240/220/300 hull. Enemy guns fire every 0.65 seconds on the ground and 0.48 seconds in attack passes. Radar batteries launch every 6–8 seconds with at most four enemy missiles active. Enemy missiles fly at 380 game units per second and turn at 0.46 radians per second. Enemy gun hits deal 15 damage and missiles deal 42, before the selected aircraft's damage reduction. Interceptors attack at 295 game units per second.
+
+Player 6× armor and firepower, missile sensitivity, takeoff protection, and enemy breakaway timing are preserved.
