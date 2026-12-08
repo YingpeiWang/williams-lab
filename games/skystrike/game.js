@@ -3,7 +3,7 @@ import {AIRCRAFT,aircraftProfile} from './aircraft-profiles.js';
 import {SEEKER,acquireTarget,createLanding,createTakeoff,sampleFlight,addLandingGear} from './flight-systems.js';
 import {FlightAudio} from './sound.js?v=scenery-20261208';
 import {drawRadar} from './radar.js';
-import {resetEnemy,steerEnemy} from './enemy-ai.js';
+import {resetEnemy,steerEnemy} from './enemy-ai.js?v=difficulty-20261208';
 import {createJet,updateJetVisuals} from './aircraft.js?v=scenery-20261208';
 import {createBase,updateBaseVisuals} from './bases.js';
 import {createEffects,createProjectileModel,orientProjectile} from './effects.js';
@@ -78,9 +78,9 @@ for(const t of [...targets,...enemies]){
  if(t.gunTimer<=0&&distance<2100&&(t.ground||(t.mode==='attack'&&t.direction.dot(pos.clone().sub(t.mesh.position).normalize())>.75))){
   const origin=t.mesh.position.clone().add(new T.Vector3(0,t.ground?28:0,0));
   const lead=Math.min(distance/620,2.6);const aim=pos.clone().addScaledVector(forward,speed*lead).add(new T.Vector3((rand()-.5)*30,(rand()-.5)*20,(rand()-.5)*30)).sub(origin).normalize().multiplyScalar(620);
-  projectile('enemy',origin,aim);t.gunTimer=t.ground?.9:.65;
+  projectile('enemy',origin,aim);t.gunTimer=t.ground?.8:.58;
  }
- if(t.radar&&t.missileTimer<=0&&distance<2300&&distance>350&&incoming<3){const origin=t.mesh.position.clone().add(new T.Vector3(0,55,0));projectile('sam',origin,pos.clone().sub(origin).normalize().multiplyScalar(350));t.missileTimer=8+rand()*3;incoming++;sound.beep(950,.2)}
+ if(t.radar&&t.missileTimer<=0&&distance<2300&&distance>350&&incoming<3){const origin=t.mesh.position.clone().add(new T.Vector3(0,55,0));projectile('sam',origin,pos.clone().sub(origin).normalize().multiplyScalar(350));t.missileTimer=7.2+rand()*2.8;incoming++;sound.beep(950,.2)}
 }
 for(let i=shots.length-1;i>=0;i--){let s=shots[i],prev=s.mesh.position.clone();s.life-=dt;if(s.type==='bomb')s.v.y-=65*dt;if(s.type==='sam'){const a=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),s.v.clone().normalize()),b=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,-1),pos.clone().sub(prev).normalize());a.rotateTowards(b,dt*.4);s.v.set(0,0,-350).applyQuaternion(a);}if(s.type==='missile'&&s.target.hp>0){let desired=s.target.mesh.position.clone().add(new T.Vector3(0,s.target.ground?20:0,0)).sub(prev).normalize().multiplyScalar(650);s.v.lerp(desired,1-Math.exp(-dt*SEEKER.tracking))}s.mesh.position.addScaledVector(s.v,dt);orientProjectile(s.mesh,s.v);if(s.type==='missile'||s.type==='sam')vfx.trail(s.mesh.position,s.v,dt,s);let p=s.mesh.position;
 if(s.type==='enemy'||s.type==='sam'){const impact=new T.Line3(prev,p).closestPointToPoint(pos,true,new T.Vector3());if(impact.distanceTo(pos)<(s.type==='sam'?26:18)){hull-=(s.type==='sam'?34:12)*profile().damageTaken;if(s.type==='sam')explode(p,25);sound.play('hit');s.life=0;$('damage').style.boxShadow='inset 0 0 120px #ff3c1777';setTimeout(()=>$('damage').style.boxShadow='none',140);if(hull<=0)finish(false)}}else if(s.type!=='bomb'){let segment=new T.Line3(prev,p),closest=new T.Vector3();for(const t of [...targets,...enemies]){if(t.hp<=0)continue;segment.closestPointToPoint(t.mesh.position,true,closest);if(closest.distanceTo(t.mesh.position)<t.r){hit(t,s.damage);if(s.type==='missile'&&t.hp>0)explode(p,22);s.life=0;break}}}

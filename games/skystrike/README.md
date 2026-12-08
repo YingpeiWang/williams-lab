@@ -80,3 +80,7 @@ Three.js is distributed under the MIT license. Its full notice is in [THREE-LICE
 ## Scenery and aircraft finish
 
 Original procedural coastal scenery inspired by the landscape presentation in [GeoFS](https://www.geo-fs.com/): continuous rolling terrain, irregular beaches, agricultural color patches, tree clusters, soft cumulus clouds, horizon haze, animated ocean ripples, and sunlight reflected in canopies and metal exhausts. All five aircraft have subtly weathered paint. This is fictional scenery; no GeoFS imagery or assets are included. Airport pads remain flat for takeoff and landing, and the surrounding hills have terrain collision.
+
+## Difficulty tuning
+
+Enemy guns fire about 12% more often, radar batteries launch missiles about 10% more often, and interceptors fly about 6% faster during attack passes. Player armor, firepower, missile sensitivity, enemy breakaway timing, and the three-missile threat limit are unchanged.

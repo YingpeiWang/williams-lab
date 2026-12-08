@@ -15,5 +15,5 @@ export function steerEnemy(e,pos,playerForward,speed,time,dt,index){
  }else if(e.mode==='attack'){
   goal=pos.clone().addScaledVector(playerForward,Math.min(distance/650,1.2)*speed);goal.x+=Math.sin(time*.8+index)*80;goal.y+=Math.sin(time*.6+index)*50;
  }else{const a=time*.16+index*1.7;goal=new T.Vector3(Math.sin(a)*1200,350+Math.sin(a*1.7)*120,-3000+Math.cos(a)*1900)}
- goal.y=Math.max(150,goal.y);const desired=goal.sub(e.mesh.position).normalize();const from=new T.Quaternion().setFromUnitVectors(nose,e.direction),to=new T.Quaternion().setFromUnitVectors(nose,desired);from.rotateTowards(to,dt*(e.mode==='break'?.85:.6));e.direction.copy(nose).applyQuaternion(from);e.mesh.position.addScaledVector(e.direction,dt*(e.mode==='break'?310:e.mode==='attack'?255:225));e.mesh.position.y=Math.max(130,e.mesh.position.y);e.mesh.quaternion.copy(from);
+ goal.y=Math.max(150,goal.y);const desired=goal.sub(e.mesh.position).normalize();const from=new T.Quaternion().setFromUnitVectors(nose,e.direction),to=new T.Quaternion().setFromUnitVectors(nose,desired);from.rotateTowards(to,dt*(e.mode==='break'?.85:.6));e.direction.copy(nose).applyQuaternion(from);e.mesh.position.addScaledVector(e.direction,dt*(e.mode==='break'?310:e.mode==='attack'?270:225));e.mesh.position.y=Math.max(130,e.mesh.position.y);e.mesh.quaternion.copy(from);
 }
