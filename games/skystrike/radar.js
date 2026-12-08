@@ -1,0 +1,11 @@
+export function drawRadar(ctx,{pos,yaw,targets,enemies,shots,locked,time,home}){
+ const w=ctx.canvas.width,h=ctx.canvas.height,cx=w/2,cy=h/2,r=w*.44,range=4000,angle=time*1.4;
+ ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(cx,cy);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.fillStyle='#061a15';ctx.fillRect(-r,-r,2*r,2*r);
+ for(let i=24;i>=0;i--){ctx.fillStyle=`rgba(55,220,132,${.10*(1-i/25)})`;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,angle-i*.024,angle-(i-1)*.024);ctx.closePath();ctx.fill()}
+ ctx.strokeStyle='#5dde8840';ctx.lineWidth=1;for(const scale of [.25,.5,.75,1]){ctx.beginPath();ctx.arc(0,0,r*scale,0,Math.PI*2);ctx.stroke()}ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(r,0);ctx.moveTo(0,-r);ctx.lineTo(0,r);ctx.stroke();ctx.strokeStyle='#8effad';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(angle)*r,Math.sin(angle)*r);ctx.stroke();
+ function point(p){const dx=p.x-pos.x,dz=p.z-pos.z;return{x:(dx*Math.cos(yaw)-dz*Math.sin(yaw))*r/range,y:(dx*Math.sin(yaw)+dz*Math.cos(yaw))*r/range}}
+ function contact(p,color,type,selected=false){const q=point(p);if(Math.hypot(q.x,q.y)>r-5)return;ctx.save();ctx.translate(q.x,q.y);ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=1.4;if(type==='ground')ctx.fillRect(-3,-3,6,6);else if(type==='home'){ctx.strokeRect(-4,-4,8,8);ctx.fillRect(-1,-3,2,6);ctx.fillRect(-3,-1,6,2)}else{ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(4,3);ctx.lineTo(-4,3);ctx.closePath();ctx.fill()}if(selected){ctx.strokeRect(-7,-8,14,15)}ctx.restore()}
+ for(const t of targets)if(t.hp>0)contact(t.mesh.position,'#ffbd70','ground',t===locked);for(const e of enemies)if(e.hp>0)contact(e.mesh.position,'#ff6665','air',e===locked);for(const s of shots)if(s.type==='sam')contact(s.mesh.position,'#ffec83','air');contact(home,'#79d8ff','home');
+ ctx.fillStyle='#b5ffd0';ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,5);ctx.lineTo(0,2);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.font='12px monospace';ctx.fillStyle='#a6e5c3';ctx.textAlign='center';ctx.fillText('4 KM · HDG '+String(Math.round((-yaw*180/Math.PI%360+360)%360)).padStart(3,'0'),cx,h-3);const north=point({x:pos.x,z:pos.z-3600});ctx.fillText('N',cx+north.x,cy+north.y+4);
+}
