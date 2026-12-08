@@ -76,3 +76,7 @@ Destroy radar towers to stop their homing missiles. Boost and turn sharply when 
 ## Third-party license
 
 Three.js is distributed under the MIT license. Its full notice is in [THREE-LICENSE.txt](THREE-LICENSE.txt).
+
+## Scenery and aircraft finish
+
+Original procedural coastal scenery inspired by the landscape presentation in [GeoFS](https://www.geo-fs.com/): continuous rolling terrain, irregular beaches, agricultural color patches, tree clusters, soft cumulus clouds, horizon haze, animated ocean ripples, and sunlight reflected in canopies and metal exhausts. All five aircraft have subtly weathered paint. This is fictional scenery; no GeoFS imagery or assets are included. Airport pads remain flat for takeoff and landing, and the surrounding hills have terrain collision.

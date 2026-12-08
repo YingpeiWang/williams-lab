@@ -7,10 +7,10 @@ const palettes = {
   enemy: { skin: 0x68695f, light: 0x939183, dark: 0x42463f, marking: 0xc2b8a2 }
 };
 const shared = {
-  nozzle: new T.MeshStandardMaterial({color:0x242a2e, metalness:.85, roughness:.38}),
-  nozzleRim: new T.MeshStandardMaterial({color:0x768086, metalness:.85, roughness:.42}),
+  nozzle: new T.MeshStandardMaterial({color:0x242a2e, metalness:.85, roughness:.29}),
+  nozzleRim: new T.MeshStandardMaterial({color:0x768086, metalness:.85, roughness:.32}),
   black: new T.MeshStandardMaterial({color:0x101a21, roughness:.9}),
-  glass: new T.MeshPhysicalMaterial({color:0x123440, metalness:.48, roughness:.12, clearcoat:1, clearcoatRoughness:.07}),
+  glass: new T.MeshPhysicalMaterial({color:0x436675, envMapIntensity:1.8, metalness:.65, roughness:.085, clearcoat:1, clearcoatRoughness:.07}),
   missile: new T.MeshStandardMaterial({color:0xc3c6bd, metalness:.3, roughness:.48}),
   tip: new T.MeshStandardMaterial({color:0x444f50, metalness:.5, roughness:.25}),
   amber: new T.MeshStandardMaterial({color:0xa99048, roughness:.6}),
@@ -83,10 +83,26 @@ function batchStaticDetails(group,exhaust){
     mesh(group,merged,material);
   }
 }
+function finishPaint(material){
+  material.envMapIntensity=.8;
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 paintPosition;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npaintPosition=position;');
+    shader.fragmentShader='varying vec3 paintPosition;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float grain=fract(sin(dot(floor(paintPosition*38.0),vec3(12.9898,78.233,37.719)))*43758.5453);
+      float panels=sin(paintPosition.z*1.8+paintPosition.x*.5)*sin(paintPosition.x*2.4);
+      diffuseColor.rgb*=.97+grain*.045+panels*.025;
+    `);
+  };
+  material.customProgramCacheKey=()=> 'aircraft-weathered-paint-v1';
+  return material;
+}
 function modelMaterials(variant,enemy){
   const colors=enemy?palettes.enemy:({a10:{skin:0x777e73,light:0x999f93,dark:0x424a43,marking:0xd0d2c3},f22:{skin:0x737e88,light:0x939da5,dark:0x48545e,marking:0xb6bfc2},f35:{skin:0x55616e,light:0x7b8793,dark:0x343f4a,marking:0xa4b0b8}})[variant];
   const m={};for(const key of ['skin','light','dark','marking'])m[key]=new T.MeshStandardMaterial({color:colors[key],roughness:key==='skin'?.55:.65,metalness:key==='skin'?.32:.18});
-  m.glass=new T.MeshPhysicalMaterial({color:variant==='a10'?0x284750:0x8c7943,metalness:.58,roughness:.14,clearcoat:1,clearcoatRoughness:.06});return m;
+  for(const key of ['skin','light'])finishPaint(m[key]);
+  m.glass=new T.MeshPhysicalMaterial({color:variant==='a10'?0x476a74:0xa08c5b,envMapIntensity:1.7,metalness:.68,roughness:.085,clearcoat:1,clearcoatRoughness:.06});return m;
 }
 function navigationLight(parent,x,y,z,side){const lamp=mesh(parent,new T.SphereGeometry(.19,8,6),side<0?shared.red:shared.green,x,y,z);lamp.castShadow=false;}
 function bomb(parent,x,y,z){const g=new T.Group();g.position.set(x,y,z);parent.add(g);const body=mesh(g,new T.SphereGeometry(1,12,8),shared.tip);body.scale.set(.65,.65,2.3);tube(g,.35,.5,1.3,shared.tip,0,0,2.1,10);for(let i=0;i<4;i++){const fin=cuboid(g,.08,1.65,1.1,shared.tip,0,0,2.5);fin.rotation.z=i*Math.PI/2;}tube(g,.66,.66,.14,shared.amber,0,0,-.9,12);}
@@ -201,6 +217,7 @@ export function createJet(variant='falcon',enemy=false){
   const g=new T.Group();g.name=enemy?'Interceptor':stealth?'Wraith':'Falcon';const glows=[];
   hull(g,[[-23,.035,.035,0],[-20,1.0,.8,-.05],[-15,2,1.6,0],[-10,2.7,2.0,0],[-4,stealth?4.7:3,2.1,0],[3,stealth?5:3.2,1.95,0],[10,stealth?4.5:2.8,1.7,0],[15,stealth?3.8:2,1.5,0],[17,stealth?3.4:1.8,1.3,0]],m.skin);
   hull(g,[[-23.05,.025,.025,0],[-20.3,.9,.72,-.04],[-17.7,1.45,1.15,0]],m.dark);
+  finishPaint(m.skin);finishPaint(m.light);
   canopy(g,m);
   // Dorsal spine and swept leading-edge extensions blend the cockpit into the wing roots.
   for(const side of [-1,1]){
