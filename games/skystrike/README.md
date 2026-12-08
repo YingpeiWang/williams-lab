@@ -1,6 +1,6 @@
 # Skystrike
 
-A standalone browser-based 3D jet combat game built with JavaScript and Three.js. Choose the Falcon or Wraith, raid three enemy bases, and defeat six interceptors. The current version includes detailed aircraft and base models, smoke and explosion effects, harder enemy defenses, and 6× player armor and weapon damage.
+A standalone browser-based 3D jet combat game built with JavaScript and Three.js. Choose the A-10 Warthog, F-22 Raptor, F-35 Lightning II, Falcon, or Wraith; raid three enemy bases and defeat six interceptors. The current version includes detailed aircraft and base models, smoke and explosion effects, harder enemy defenses, and 6× player armor and weapon damage.
 
 ## Play in your browser
 
@@ -24,6 +24,22 @@ Then open **http://localhost:8000/games/skystrike/** in a desktop browser with W
 
 No build step, package installation, account, or API key is required. Three.js is included locally. Game progress lasts for the current page session.
 
+## Aircraft
+
+Choose an aircraft before takeoff or after landing at home base. The aircraft menu shows its role and loadout; aircraft changes are disabled while a flight is paused.
+
+| Aircraft | Game role | Bombs | Missiles |
+| --- | --- | --- | --- |
+| A-10 Warthog | Armored ground attack, powerful rotary cannon | 18 | 8 |
+| F-22 Raptor | Fast, agile air superiority | 8 | 18 |
+| F-35 Lightning II | Balanced multirole | 12 | 14 |
+| Falcon | Original agile multirole | 12 | 12 |
+| Wraith | Original armored strike | 12 | 12 |
+
+All aircraft retain 6× armor and firepower. Flight speeds, handling, weapon rates, and loadouts are arcade balancing choices, not real-world specifications. The F-35 model represents the conventional-takeoff F-35A; there is no hover mode.
+
+The procedural models draw on these visual references: [USAF A-10 fact sheet](https://www.af.mil/Portals/1/documents/aboutus/FactSheets/A10_Thunderbolt_II.pdf), [National Museum of the USAF F-22](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196040/AFmuseum/lockheed-martin-f-22a-raptor/), and [USAF F-35A fact sheet](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/478441/f-35a-lightning-ii/).
+
 ## Controls
 
 | Key | Action |
@@ -44,7 +60,9 @@ Destroy radar towers to stop their homing missiles. Boost and turn sharply when 
 
 - `index.html`: game screen, menu, and controls
 - `game.js`: gameplay and player controls
-- `aircraft.js`: aircraft models and engine effects
+- `aircraft.js`: five distinct aircraft models and engine effects
+- `aircraft-profiles.js`: aircraft selection and arcade performance/loadouts
+- `aircraft.test.mjs`: model and profile regression checks (run with `node aircraft.test.mjs`)
 - `bases.js`: airfield models and radar animation
 - `enemy-ai.js`: interceptor attack passes and breakaways
 - `flight-systems.js`: missile targeting and landing/takeoff paths

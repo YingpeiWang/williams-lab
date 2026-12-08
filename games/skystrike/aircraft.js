@@ -58,9 +58,9 @@ function engine(parent,x,y,z,radius,glows){
   const disk=mesh(parent,new T.CircleGeometry(radius*.75,24),coreMaterial,x,y,z+1.4);
   glows.push({core,halo,disk,origin:z,phase:glows.length*1.6});
 }
-function canopy(parent,materials){
+function canopy(parent,materials,glassMaterial=shared.glass){
   const base=mesh(parent,new T.SphereGeometry(1,24,12),materials.dark,0,2.0,-8.9);base.scale.set(2.3,.65,6.7);
-  const glass=mesh(parent,new T.SphereGeometry(1,28,16),shared.glass,0,2.8,-9.5);glass.scale.set(1.87,2.0,5.6);
+  const glass=mesh(parent,new T.SphereGeometry(1,28,16),glassMaterial,0,2.8,-9.5);glass.scale.set(1.87,2.0,5.6);
   stroke(parent,[[0,3.0,-14.9],[0,4.55,-12.6],[0,4.8,-9.5],[0,4.0,-5.6]],materials.skin,.06);
   const hoop=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI;hoop.push([1.78*Math.cos(a),2.8+1.88*Math.sin(a),-7.2])}stroke(parent,hoop,materials.light,.075);
   for(const side of [-1,1])stroke(parent,[[side*.45,2.7,-14.9],[side*1.65,2.6,-12],[side*1.9,2.5,-8.5],[side*1.2,2.4,-4.6]],materials.dark,.1);
@@ -83,7 +83,119 @@ function batchStaticDetails(group,exhaust){
     mesh(group,merged,material);
   }
 }
+function modelMaterials(variant,enemy){
+  const colors=enemy?palettes.enemy:({a10:{skin:0x777e73,light:0x999f93,dark:0x424a43,marking:0xd0d2c3},f22:{skin:0x737e88,light:0x939da5,dark:0x48545e,marking:0xb6bfc2},f35:{skin:0x55616e,light:0x7b8793,dark:0x343f4a,marking:0xa4b0b8}})[variant];
+  const m={};for(const key of ['skin','light','dark','marking'])m[key]=new T.MeshStandardMaterial({color:colors[key],roughness:key==='skin'?.55:.65,metalness:key==='skin'?.32:.18});
+  m.glass=new T.MeshPhysicalMaterial({color:variant==='a10'?0x284750:0x8c7943,metalness:.58,roughness:.14,clearcoat:1,clearcoatRoughness:.06});return m;
+}
+function navigationLight(parent,x,y,z,side){const lamp=mesh(parent,new T.SphereGeometry(.19,8,6),side<0?shared.red:shared.green,x,y,z);lamp.castShadow=false;}
+function bomb(parent,x,y,z){const g=new T.Group();g.position.set(x,y,z);parent.add(g);const body=mesh(g,new T.SphereGeometry(1,12,8),shared.tip);body.scale.set(.65,.65,2.3);tube(g,.35,.5,1.3,shared.tip,0,0,2.1,10);for(let i=0;i<4;i++){const fin=cuboid(g,.08,1.65,1.1,shared.tip,0,0,2.5);fin.rotation.z=i*Math.PI/2;}tube(g,.66,.66,.14,shared.amber,0,0,-.9,12);}
+function fanPod(parent,x,y,z,m){
+  // A-10 turbofans have open inlet lips, visible fan blades, and cold exhausts.
+  const pod=new T.Group();pod.position.set(x,y,z);parent.add(pod);
+  hull(pod,[[-5.8,2.18,2.18],[-5.1,2.65,2.65],[-1,2.7,2.7],[3.5,2.35,2.35],[5.3,1.8,1.8]],m.skin,28);
+  const lip=mesh(pod,new T.TorusGeometry(2.17,.28,8,28),m.light,0,0,-5.85);
+  const inlet=mesh(pod,new T.CircleGeometry(2.16,28),shared.black,0,0,-5.94);inlet.rotation.y=Math.PI;
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const blade=panel(pod,[[.35,0,-5.97],[1.92,.30,-5.97],[1.77,.62,-5.97],[.42,.19,-5.97]],[0,0,.05],shared.nozzleRim);blade.rotation.z=a;}
+  const hub=mesh(pod,new T.SphereGeometry(.5,12,8),shared.nozzleRim,0,0,-6.02);hub.scale.z=.8;
+  mesh(pod,new T.TorusGeometry(1.77,.16,6,24),shared.nozzleRim,0,0,5.32);
+  mesh(pod,new T.CircleGeometry(1.64,24),shared.black,0,0,5.35);
+  const cone=mesh(pod,new T.ConeGeometry(.78,1.7,16),shared.nozzleRim,0,0,5.65);cone.rotation.x=Math.PI/2;
+  for(const zz of [-3.9,1.2,3.6]){const ring=mesh(pod,new T.TorusGeometry(zz<2?2.65:2.31,.035,4,24),m.dark,0,0,zz);}
+}
+function rectangularEngine(parent,x,z,glows,m){
+  // Two-dimensional vectoring exhaust: flat, wide nozzle lips, not round tubes.
+  cuboid(parent,4.55,2.45,3.8,shared.nozzle,x,0,z);
+  cuboid(parent,4.1,1.7,.15,shared.black,x,0,z+1.98);
+  for(const yy of [-1,1]){
+    const lip=cuboid(parent,4.75,.25,3.6,shared.nozzleRim,x,yy*1.07,z+.1);lip.rotation.x=yy*.08;
+    for(let i=0;i<7;i++)cuboid(parent,.05,.035,3.1,shared.black,x-1.9+i*.63,yy*1.23,z+.2);
+  }
+  for(const side of [-1,1])cuboid(parent,.2,2.3,3.7,m.dark,x+side*2.23,0,z);
+  const coreMaterial=new T.MeshBasicMaterial({color:0xb5d5ff,transparent:true,opacity:.7,depthWrite:false,blending:T.AdditiveBlending});
+  const haloMaterial=new T.MeshBasicMaterial({color:0x789fff,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending});
+  const core=mesh(parent,new T.ConeGeometry(1,5,4),coreMaterial,x,0,z+4.5);core.rotation.x=Math.PI/2;core.rotation.y=Math.PI/4;core.scale.set(1.7,1,.6);
+  const halo=mesh(parent,new T.ConeGeometry(1,7.4,4),haloMaterial,x,0,z+5.7);halo.rotation.x=Math.PI/2;halo.rotation.y=Math.PI/4;halo.scale.set(2.3,1,.9);
+  const disk=cuboid(parent,3.65,1.18,.03,coreMaterial,x,0,z+2.08);
+  glows.push({core,halo,disk,origin:z+.7,phase:glows.length*1.6});
+}
+function createA10(enemy){
+  const g=new T.Group(),m=modelMaterials('a10',enemy);g.name='A-10 Warthog';
+  hull(g,[[-21.2,.9,1.15,-.2],[-19.8,2.05,1.65,-.15],[-15,2.7,2.2],[-9,2.9,2.5],[-1,3.1,2.7],[6,2.7,2.3],[12,1.9,1.7],[19,.65,.9],[21,.2,.4]],m.skin);
+  const noseCap=mesh(g,new T.SphereGeometry(1,16,10),m.dark,0,-.2,-20.4);noseCap.scale.set(1.7,1.35,1.2);
+  const cockpit=new T.Group();cockpit.position.set(0,.6,-1.1);cockpit.scale.set(.9,1,1);g.add(cockpit);canopy(cockpit,m,m.glass);
+  for(const side of [-1,1]){
+    const sx=x=>side*x;
+    // The Warthog's broad, almost unswept wing is its defining planform.
+    panel(g,[[sx(2.5),-.55,-2.8],[sx(23),-.55,-1.5],[sx(24),-.55,.5],[sx(23.4),-.55,6.1],[sx(3),-.55,6.7]],[0,.75,0],m.skin);
+    panel(g,[[sx(4),-.1,4.7],[sx(22.4),-.1,4.3],[sx(22.1),-.1,6],[sx(4),-.1,6.4]],[0,.18,0],m.light);
+    stroke(g,[[sx(3.4),-.12,-1.8],[sx(22.3),-.12,-.7]],m.dark,.055);
+    stroke(g,[[sx(4),.02,4.5],[sx(22.3),.02,4.2]],m.dark,.05);
+    for(const xx of [8,15,21])stroke(g,[[sx(xx),-.1,-.8],[sx(xx),-.1,4.3]],m.dark,.035);
+    wingMarking(g,sx(16),-.1,1.7,m.marking);
+    // Long main gear sponsons under the inner wings.
+    const gearFairing=mesh(g,new T.SphereGeometry(1,14,10),m.skin,sx(6),-1.7,1);gearFairing.scale.set(1.5,1.3,5.5);
+    for(const xx of [6.8,10.8,14.8,19.5]){cuboid(g,.42,1.7,3.5,m.dark,sx(xx),-1.6,1.5);if(xx<16)bomb(g,sx(xx),-2.75,1.0);else missile(g,sx(xx),-2.7,1.4,.95)}
+    cuboid(g,1.1,2,5,m.skin,sx(4.1),2.7,8);fanPod(g,sx(5.3),4.15,8.1,m);
+    panel(g,[[sx(.5),1.3,13.5],[sx(9),1.3,13.8],[sx(9.2),1.3,19.5],[sx(.5),1.3,20.5]],[0,.55,0],m.skin);
+    panel(g,[[sx(8.7),1.4,12.8],[sx(8.7),8.3,14.6],[sx(8.7),8.6,19.6],[sx(8.7),1.4,20.6]],[.45,0,0],m.skin);
+    stroke(g,[[sx(8.96),2.1,18.9],[sx(8.96),7.9,18.7]],m.dark,.06);
+    cuboid(g,.05,1.25,2,m.marking,sx(8.96),6.2,16.7);
+    navigationLight(g,sx(23.5),-.2,4.8,side);
+  }
+  // Seven visible cannon barrels and the offset nose opening.
+  tube(g,.62,.62,2.8,shared.nozzle,-.48,-.9,-21.4,16);
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;tube(g,.14,.14,2.0,shared.black,-.48+Math.cos(a)*.38,-.9+Math.sin(a)*.38,-22.1,8)}
+  cuboid(g,.22,2.2,1.8,m.dark,0,3,0);
+  g.userData.exhaust=[];g.userData.variant='a10';batchStaticDetails(g,[]);return g;
+}
+function createStealthFighter(variant,enemy){
+  const raptor=variant==='f22',g=new T.Group(),m=modelMaterials(variant,enemy),glows=[];g.name=raptor?'F-22 Raptor':'F-35 Lightning II';
+  const width=raptor?5.3:4.4;
+  hull(g,[[-23,.035,.035],[-20,1.3,.7],[-15,2.4,1.5],[-9,3.2,2.15],[-3,width,raptor?2.1:2.8],[4,width,raptor?2:2.7],[10,raptor?4.8:3.5,2.05],[15,raptor?4.5:2.6,1.8],[18,raptor?3.8:2.4,1.6]],m.skin,28);
+  hull(g,[[-23.05,.03,.03],[-20.1,1.27,.68],[-16.8,1.99,1.21]],m.dark,24);
+  const cockpit=new T.Group();cockpit.position.y=raptor?.05:.55;cockpit.scale.set(raptor?.88:1.02,1,raptor?1.03:.95);g.add(cockpit);canopy(cockpit,m,m.glass);
+  for(const side of [-1,1]){
+    const sx=x=>side*x,tip=raptor?22.5:18.5;
+    // Faceted chine and clipped trapezoidal wing blend into the engine shoulders.
+    panel(g,[[sx(1.8),.45,-15.4],[sx(4.3),.45,-10],[sx(8),.45,-1],[sx(4.8),.45,7]],[0,.55,0],m.skin);
+    panel(g,[[sx(4),.1,-7.8],[sx(tip),.1,5.8],[sx(tip-3.2),.1,11],[sx(4.8),.1,6.3]],[0,.48,0],m.skin);
+    panel(g,[[sx(7),.4,5],[sx(tip-1.6),.4,7.7],[sx(tip-3.3),.4,10.7],[sx(7),.4,7]],[0,.12,0],m.light);
+    stroke(g,[[sx(4.5),.4,-6.5],[sx(tip-1),.4,5.8]],m.dark,.035);
+    stroke(g,[[sx(6.8),.48,4.9],[sx(tip-1.8),.48,7.6]],m.dark,.035);
+    wingMarking(g,sx(raptor?13:11.5),.47,4,m.marking);
+    // Angular intake lips, dark recessed throats, and inlet diverter bulges.
+    panel(g,[[sx(2.9),1,-7.8],[sx(5.4),.4,-6.7],[sx(5.0),-2.4,-6.5],[sx(2.6),-2.25,-7.2]],[0,0,.35],m.light);
+    panel(g,[[sx(3.1),.65,-8.02],[sx(5.05),.16,-7.15],[sx(4.7),-1.9,-7],[sx(2.95),-1.85,-7.7]],[0,0,.05],shared.black);
+    hull(g,[[-6.7,1.5,1.4,-.85],[-2,1.8,1.7,-.65],[6,raptor?2:1.2,1.6,-.35]],m.skin,16).position.x=sx(3.5);
+    // Rear horizontal stabilizers and canted twin vertical tails.
+    panel(g,[[sx(2.8),.3,9],[sx(raptor?12.7:11),.3,14],[sx(raptor?11.3:9.7),.3,20],[sx(3),.3,17]],[0,.45,0],m.skin);
+    const bx=raptor?4.4:3.3,tx=raptor?7.4:6.1;
+    panel(g,[[sx(bx),1.3,6.2],[sx(tx),raptor?10:8.8,11.2],[sx(tx+.3),raptor?9.7:8.6,15.2],[sx(bx+.3),1.3,17.8]],[.38,0,0],m.skin);
+    stroke(g,[[sx(bx+.7),2.9,15.9],[sx(tx),raptor?9:7.9,14.2]],m.dark,.045);
+    panel(g,[[sx(bx+1.5),5,10.6],[sx(tx-.3),7.6,12],[sx(tx-.2),7.4,13.2],[sx(bx+1.5),4.8,12.1]],[.42,0,0],m.light);
+    // Closed internal weapons bays retain the clean stealth silhouette.
+    panel(g,[[sx(.4),-2.55,-5],[sx(2.9),-2.55,-3],[sx(2.9),-2.55,6],[sx(.4),-2.55,5]],[0,.12,0],m.dark);
+    stroke(g,[[sx(.5),-2.64,-4],[sx(1),-2.64,-3.5],[sx(1.5),-2.64,-4],[sx(2.5),-2.64,-3.5]],m.light,.04);
+    navigationLight(g,sx(tip-.4),.4,6.3,side);
+    if(raptor){hull(g,[[1,2.1,1.9],[7,2.25,1.85],[15,2.2,1.5]],m.skin,20).position.x=sx(2.8);rectangularEngine(g,sx(2.8),17,glows,m)}
+  }
+  if(!raptor){
+    // Single broad, serrated circular nozzle identifies the Lightning II from aft.
+    engine(g,0,0,17.4,2.45,glows);
+    for(let i=0;i<20;i++){const a=i/20*Math.PI*2;const p=panel(g,[[0,-.18,0],[.25,0,.6],[0,.18,0]],[.06,0,0],shared.nozzleRim);p.position.set(Math.cos(a)*2.5,Math.sin(a)*2.5,18.5);p.rotation.z=a;}
+    // Small dorsal vents and underside electro-optical sensor housing.
+    for(let i=0;i<5;i++)cuboid(g,1.5,.05,.18,m.dark,0,2.8,-1.5+i*.35);
+    const sensor=mesh(g,new T.OctahedronGeometry(.7),m.glass,0,-1.7,-14.1);sensor.scale.set(.85,.65,1.5);
+  }
+  cuboid(g,1.3,.1,3.7,m.light,0,-1.85,-10);
+  tube(g,.12,.12,1.6,shared.black,raptor?-2.2:2.2,1.25,-12.9,8);
+  g.userData.exhaust=glows;g.userData.variant=variant;batchStaticDetails(g,glows);return g;
+}
+
 export function createJet(variant='falcon',enemy=false){
+  if(variant==='a10')return createA10(enemy);
+  if(variant==='f22'||variant==='f35')return createStealthFighter(variant,enemy);
   const stealth=variant==='wraith', colors=enemy?palettes.enemy:palettes[stealth?'wraith':'falcon'];
   const m={};for(const k of ['skin','light','dark','marking'])m[k]=new T.MeshStandardMaterial({color:colors[k],roughness:k==='skin'?.48:.6,metalness:k==='skin'?.45:.3,side:k==='marking'?T.DoubleSide:T.FrontSide});
   const g=new T.Group();g.name=enemy?'Interceptor':stealth?'Wraith':'Falcon';const glows=[];
