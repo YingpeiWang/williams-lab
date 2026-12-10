@@ -97,6 +97,8 @@ Destroy radar towers to stop their homing missiles. Boost and turn sharply when 
 - `aircraft.test.mjs`: model and profile regression checks (run with `node aircraft.test.mjs`)
 - `bases.js`: airfield models and radar animation
 - `enemy-ai.js`: interceptor attack passes and breakaways
+- `flight-handling.js`: smooth angular response and chase-camera motion
+- `flight-handling.test.mjs`: all-aircraft handling and camera regression checks
 - `flight-systems.js`: missile targeting and landing/takeoff paths
 - `radar.js`: heading-up radar display
 - `sound.js`: synthesized flight and combat audio
@@ -161,3 +163,11 @@ The real-aircraft models use corrected span-to-length proportions, revised tailp
 F-14 sweep ranges from an approximately 20° extended planform toward 68°; Tornado from 25° toward 67°. The Tomcat stays fully spread in normal flight and starts sweeping only after high-speed boost builds; releasing Shift commands smooth extension even while slowing down. Both wings share one critically damped motion state. Takeoff and landing command extension, pause freezes the mechanism, and the Tornado weapon pylons counter-rotate to stay aligned with the fuselage.
 
 Proportion and finish references include the [USAF F-15 fact sheet](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104501/f-15-eagle/level/f-15-eagle/), [USAF aircraft facility dimensions](https://nibs-s3-wbdg3-production.s3.us-east-1.amazonaws.com/FFC/AF/AFMAN/afman32-1084.pdf), [Rafale dimensions](https://www.dassault-aviation.com/en/defense/rafale/specifications-and-performance-data/), [museum F-4 camouflage photographs](https://www.nationalmuseum.af.mil/Upcoming/Photos/igphoto/2000271009/), [Smithsonian aircraft camouflage](https://airandspace.si.edu/air-and-space-quarterly/issue-19/military-aircraft-camouflage), and [Tornado airworthiness review](https://data.parliament.uk/DepositedPapers/Files/DEP2014-0690/20140502-Tornado_Airworthiness_Review_Team_report-REDACTED.pdf). All paint and geometry is generated locally; no reference images are redistributed.
+
+## Smooth flight handling
+
+All 30 jets use filtered pitch, yaw, and roll rates with responsiveness based on their arcade agility profiles. Inputs ramp in, reverse, and settle smoothly; bank follows the turn rate. Boost gently broadens turns, and throttle changes ramp up rather than jumping. Manual rolls still follow Q/E, and releasing pitch holds the established climb or descent.
+
+Enemy aircraft bank into their existing attack and breakaway paths. Return-to-base autopilot levels the aircraft progressively. The chase camera follows the actual climb direction with a small bank tilt and a smoothed look-ahead point; pause freezes it. These changes improve the feel of the arcade model rather than simulating real aircraft aerodynamics.
+
+Run `node flight-handling.test.mjs` to check all 30 profiles at 30, 60, and 120 fps, input reversals, release settling, pitch limits, pause, and camera tracking.
