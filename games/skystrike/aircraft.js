@@ -1,4 +1,8 @@
 import * as T from './three.module.js';
+import {EXTRA_AIRCRAFT} from './aircraft-catalog.js';
+import {REFERENCES,referenceShape} from './aircraft-reference.js';
+import {applyLivery} from './aircraft-finishes.js';
+import {updateWingMotion} from './wing-animation.js';
 
 // Aircraft are authored nose-forward along -Z. All dimensions are game-world units.
 const palettes = {
@@ -65,17 +69,29 @@ function canopy(parent,materials,glassMaterial=shared.glass){
   const hoop=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI;hoop.push([1.78*Math.cos(a),2.8+1.88*Math.sin(a),-7.2])}stroke(parent,hoop,materials.light,.075);
   for(const side of [-1,1])stroke(parent,[[side*.45,2.7,-14.9],[side*1.65,2.6,-12],[side*1.9,2.5,-8.5],[side*1.2,2.4,-4.6]],materials.dark,.1);
 }
-function wingMarking(parent,x,y,z,material){
+function oldWingMarking(parent,x,y,z,material){
   const circle=mesh(parent,new T.RingGeometry(.65,.85,20),material,x,y,z);circle.rotation.x=-Math.PI/2;
   cuboid(parent,2.8,.03,.28,material,x,y,z);cuboid(parent,.28,.04,1.3,material,x,y+.02,z);
+}
+function wingMarking(parent,x,y,z,material,style='us'){
+ const g=new T.Group();g.position.set(x,y,z);parent.add(g);
+ const paint=c=>new T.MeshStandardMaterial({color:c,roughness:.7});
+ const white=paint(0xdcded7),blue=paint(0x253e61),red=paint(0xa53230),yellow=paint(0xd6b647);
+ const disk=(r,m,h=0)=>{const o=mesh(g,new T.CircleGeometry(r,24),m,0,h,0);o.rotation.x=-Math.PI/2};
+ const star=(r,m,h=0)=>{const shape=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,rr=i%2?r*.43:r;shape[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}shape.closePath();const o=mesh(g,new T.ShapeGeometry(shape),m,0,h,0);o.rotation.x=-Math.PI/2};
+ if(style==='star'||style==='china'){star(1.2,white);star(1.04,red,.025);if(style==='china'){cuboid(g,3.5,.02,.4,yellow);cuboid(g,3.3,.025,.2,red,0,.03,0)}}
+ else if(['france','raf','sweden'].includes(style)){
+  disk(1.15,style==='france'?red:blue);disk(.78,style==='sweden'?yellow:white,.02);disk(.38,style==='france'?blue:style==='sweden'?blue:red,.04);
+ }else{disk(.95,blue);cuboid(g,3.4,.025,.6,blue);cuboid(g,3,.03,.3,white,0,.02,0);star(.82,white,.05)}
 }
 // Bake fixed detail into one draw call per finish; the exhaust remains independently animated.
 function batchStaticDetails(group,exhaust){
   const animated=new Set(exhaust.flatMap(e=>[e.core,e.halo,e.disk]));
-  const batches=new Map();group.updateMatrixWorld(true);
+  for(const part of [...(group.userData.swingWings||[]),...(group.userData.pylons||[])])part.traverse(o=>{if(o.isMesh)animated.add(o)});
+  const batches=new Map();group.updateWorldMatrix(true,true);const inverse=group.matrixWorld.clone().invert();
   group.traverse(object=>{if(!object.isMesh||animated.has(object))return;let batch=batches.get(object.material);if(!batch){batch=[];batches.set(object.material,batch)}batch.push(object)});
   for(const [material,objects]of batches){
-    const parts=objects.map(object=>{const geo=object.geometry.index?object.geometry.toNonIndexed():object.geometry.clone();geo.applyMatrix4(object.matrixWorld);return geo});
+    const parts=objects.map(object=>{const geo=object.geometry.index?object.geometry.toNonIndexed():object.geometry.clone();geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,object.matrixWorld));return geo});
     const count=parts.reduce((sum,geo)=>sum+geo.attributes.position.count,0),positions=new Float32Array(count*3),normals=new Float32Array(count*3);let offset=0;
     for(const geo of parts){positions.set(geo.attributes.position.array,offset);normals.set(geo.attributes.normal.array,offset);offset+=geo.attributes.position.array.length;geo.dispose()}
     const merged=new T.BufferGeometry();merged.setAttribute('position',new T.BufferAttribute(positions,3));merged.setAttribute('normal',new T.BufferAttribute(normals,3));
@@ -101,7 +117,7 @@ function finishPaint(material){
 function modelMaterials(variant,enemy){
   const colors=enemy?palettes.enemy:({a10:{skin:0x777e73,light:0x999f93,dark:0x424a43,marking:0xd0d2c3},f22:{skin:0x737e88,light:0x939da5,dark:0x48545e,marking:0xb6bfc2},f35:{skin:0x55616e,light:0x7b8793,dark:0x343f4a,marking:0xa4b0b8}})[variant];
   const m={};for(const key of ['skin','light','dark','marking'])m[key]=new T.MeshStandardMaterial({color:colors[key],roughness:key==='skin'?.55:.65,metalness:key==='skin'?.32:.18});
-  for(const key of ['skin','light'])finishPaint(m[key]);
+  for(const key of ['skin','light']){finishPaint(m[key]);if(!enemy)applyLivery(m[key],variant);}
   m.glass=new T.MeshPhysicalMaterial({color:variant==='a10'?0x476a74:0xa08c5b,envMapIntensity:1.7,metalness:.68,roughness:.085,clearcoat:1,clearcoatRoughness:.06});return m;
 }
 function navigationLight(parent,x,y,z,side){const lamp=mesh(parent,new T.SphereGeometry(.19,8,6),side<0?shared.red:shared.green,x,y,z);lamp.castShadow=false;}
@@ -206,10 +222,83 @@ function createStealthFighter(variant,enemy){
   }
   cuboid(g,1.3,.1,3.7,m.light,0,-1.85,-10);
   tube(g,.12,.12,1.6,shared.black,raptor?-2.2:2.2,1.25,-12.9,8);
-  g.userData.exhaust=glows;g.userData.variant=variant;batchStaticDetails(g,glows);return g;
+  g.userData.exhaust=glows;g.userData.variant=variant;batchStaticDetails(g,glows);
+  const halfSpan=raptor?16.5:14.3,original=raptor?22.5:18.5;
+  g.traverse(o=>{if(!o.isMesh||glows.some(e=>[e.core,e.halo,e.disk].includes(o)))return;const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i);if(Math.abs(x)>6)a.setX(i,Math.sign(x)*(6+(Math.abs(x)-6)*(halfSpan-6)/(original-6)))}a.needsUpdate=true;o.geometry.computeVertexNormals();o.geometry.computeBoundingSphere()});
+  return g;
+}
+
+// Reusable construction primitives with aircraft-specific planforms and structural features.
+function createCatalogJet(variant,enemy){
+ const spec=EXTRA_AIRCRAFT[variant],s=referenceShape(variant,spec.shape),g=new T.Group(),glows=[];g.name=spec.name;
+ const color=new T.Color(enemy?palettes.enemy.skin:s.color),m={};
+ for(const [key,scale]of Object.entries({skin:1,light:1.2,dark:.56,marking:1.5}))m[key]=new T.MeshStandardMaterial({color:color.clone().multiplyScalar(scale),roughness:.52,metalness:.3,flatShading:!!s.faceted});
+ finishPaint(m.skin);finishPaint(m.light);if(!enemy){applyLivery(m.skin,variant);applyLivery(m.light,variant)}
+ m.tail=REFERENCES[variant].tail?new T.MeshStandardMaterial({color:REFERENCES[variant].tail,roughness:.8}):m.skin;
+ const w=s.width,n=s.nose,spacing=s.engineSpacing||0,radius=s.engineRadius||(s.engines===2?1.5:1.8);
+ hull(g,[[-n,s.blunt?.55:.035,s.blunt?.45:.035],[-n+4,w*.45,1],[-14,w*.7,1.7],[-8,w*.9,2.1],[-1,w,2.25],[8,w,2.0],[15,w*.8,1.6],[18,w*.65,1.4]],m.skin,s.faceted?4:24);
+ if(s.intake!=='nose')hull(g,[[-n-.04,.03,.03],[-n+3,w*.34,.75],[-n+6,w*.58,1.3]],m.dark,s.faceted?4:24);
+ const cockpit=new T.Group();cockpit.position.set(0,s.faceted?.15:.3,-1);cockpit.scale.set(s.cockpitWidth||.95,1,s.cockpit||1);g.add(cockpit);
+ if(s.faceted){
+  const glass=new T.MeshPhysicalMaterial({color:0x283d43,metalness:.5,roughness:.12,flatShading:true});
+  hull(cockpit,[[-15,.15,.1,2],[-12,1.7,1.1,2.3],[-8,2,1.2,2.3],[-5,1.5,.1,2.1]],glass,4);
+  stroke(cockpit,[[0,2.1,-15],[0,3.4,-12],[0,3.5,-8],[0,2.2,-5]],m.dark,.09);
+ }else{canopy(cockpit,m);}
+
+ if((s.cockpit||1)>1.2){const hoop=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI;hoop.push([1.8*Math.cos(a),2.8+1.9*Math.sin(a),-10.7])}stroke(cockpit,hoop,m.light,.09)}
+ const swingWings=[];
+ for(const side of [-1,1]){
+  const sx=x=>side*x,[span,rootZ,tipZ,tipBack,rootBack]=s.wing,root=s.pivot||w*.75,tipY=s.dihedral||0;
+  const wing=new T.Group();wing.position.set(sx(root),s.harrier?1.5:0,rootZ);g.add(wing);
+  panel(wing,[[0,0,0],[sx(span-root),tipY,tipZ-rootZ],[sx(span-root-.5),tipY,tipBack-rootZ],[0,0,rootBack-rootZ]],[0,.38,0],m.skin);
+  const mid=span*.55;stroke(wing,[[sx(mid-root),.24,(rootBack-rootZ)*.72],[sx(span-root-1),tipY+.24,tipBack-rootZ-1]],m.dark,.045);
+  panel(wing,[[sx(mid-root),.27,(rootBack-rootZ)*.72],[sx(span-root-1),tipY+.27,tipBack-rootZ-1],[sx(span-root-1.1),tipY+.27,tipBack-rootZ-.2],[sx(mid-root),.27,rootBack-rootZ-.4]],[0,.05,0],m.light);
+  wingMarking(wing,sx(span*.64-root),.3,((tipZ+tipBack)*.5-rootZ)*.7,m.marking,REFERENCES[variant].insignia);
+  navigationLight(wing,sx(span-root),tipY+.2,tipZ-rootZ+.3,side);
+  if(s.tipMissiles)missile(wing,sx(span-root),tipY-.3,(tipZ+tipBack)/2-rootZ,.9);
+  if(s.swing){
+   wing.userData.side=side;wing.userData.pylons=[];swingWings.push(wing);
+   const pivot=mesh(g,new T.CylinderGeometry(1.4,1.4,.45,24),m.light,sx(root),.1,rootZ+1.5);
+   panel(g,[[sx(w*.5),.3,rootZ-3],[sx(root+2.5),.3,rootZ+1],[sx(root+2),.3,rootBack+1],[sx(w*.5),.3,rootBack]],[0,.5,0],m.skin);
+   if(variant==='tornado')for(const fraction of [.35,.68]){const mount=new T.Group();mount.position.set(sx((span-root)*fraction),-1,4);wing.add(mount);cuboid(mount,.4,1.2,3.4,m.dark);missile(mount,0,-1,0,.9);wing.userData.pylons.push(mount)}
+  }
+  if(s.lex)panel(g,[[sx(w*.6),.25,-15],[sx(w+1),.25,-9],[sx(w+5),.25,1],[sx(w),.25,5]],[0,.4,0],m.skin);
+  if(s.canards)panel(g,[[sx(w*.7),1.2,-13],[sx(s.canards),1.2,-9],[sx(s.canards-.8),1.2,-6],[sx(w),1.2,-7]],[0,.22,0],m.light);
+  if(!s.noTailplane){const yy=s.tTail?s.tailHeight:0,spanTail=s.tailSpan;panel(g,[[sx(1),yy,10],[sx(spanTail),yy+(s.tailDroop||0),15],[sx(spanTail-1),yy+(s.tailDroop||0),19],[sx(1),yy,17]],[0,.32,0],m.skin)}
+  if(s.intake!=='nose'&&s.intake!=='chin'){
+   const ix=sx(w*.85);cuboid(g,s.harrier?2.7:2.4,2.6,6,m.dark,ix,-.6,-6);cuboid(g,s.harrier?2.35:2.05,2.2,.12,shared.black,ix,-.6,-9.1);cuboid(g,2.5,.2,.6,m.light,ix,.8,-9);
+  }
+  if(!s.internal){const px=s.swing?sx(w+1):sx(s.wing[0]*.5);cuboid(g,.4,1.1,4,m.dark,px,-.8,3);missile(g,px,-1.6,2.7,.95);bomb(g,sx(w+1.3),-2,7)}
+  else panel(g,[[sx(.3),-2.25,-5],[sx(w*.7),-2.25,-3],[sx(w*.7),-2.25,8],[sx(.3),-2.25,8]],[0,.1,0],m.dark);
+ }
+ if(s.sting)hull(g,[[16,.8,.6],[21,.6,.4],[21+s.sting,.08,.08]],m.skin,12);
+ for(let i=0;i<s.tails;i++){
+  const side=s.tails===2?(i===0?-1:1):0,bx=side*(spacing||w*.6),tx=bx+side*(s.cant||0),height=s.tailHeight;
+  panel(g,[[bx,1.2,7],[tx,height,12],[tx,height-.3,15],[bx,1.2,18]],[.35,0,0],m.tail);
+  if(variant==='f14'){const gold=new T.MeshStandardMaterial({color:0xd2af3e,roughness:.6});panel(g,[[tx,height-1.5,11.9],[tx,height-.4,12.4],[tx,height-.5,14.8],[tx,height-1.6,15]],[.4,0,0],gold)}
+  stroke(g,[[bx+.2,2,16.5],[tx+.2,height-1,14.4]],m.dark,.05);
+  panel(g,[[tx,height-2,12],[tx,height-.8,12.5],[tx,height-.9,14.3],[tx,height-2,14.6]],[.4,0,0],m.dark);
+ }
+ if(s.intake==='chin'){cuboid(g,w*1.6,2.6,6,m.skin,0,-1.6,-8);const opening=mesh(g,new T.CircleGeometry(1,24),shared.black,0,-1.6,-11.1);opening.rotation.y=Math.PI;opening.scale.set(w*.7,1.1,1)}
+ if(s.intake==='nose'){
+  const lip=mesh(g,new T.TorusGeometry(1.6,.2,8,28),m.light,0,0,-n+.5);
+  const mouth=mesh(g,new T.CircleGeometry(1.5,24),shared.black,0,0,-n+.4);mouth.rotation.y=Math.PI;
+  const cone=mesh(g,new T.ConeGeometry(.95,3.6,20),new T.MeshStandardMaterial({color:0x315f42,roughness:.55}),0,0,-n-.6);cone.rotation.x=-Math.PI/2;
+ }
+ if(s.harrier){for(const side of [-1,1])for(const z of [-3,7]){const nozzle=tube(g,.8,.95,1.7,shared.nozzle,side*(w+.5),-.8,z);nozzle.rotation.set(0,0,side*Math.PI/2);cuboid(g,.2,2,1,m.dark,side*s.wing[0]*.8,-1.2,6)}}
+ for(let i=0;i<s.engines;i++){const x=s.engines===1?0:(i===0?-spacing:spacing);
+  if(s.flatExhaust){cuboid(g,3.3,1,3,shared.nozzle,x,0,17.8);cuboid(g,2.8,.5,.1,shared.black,x,0,19.35)}
+  else{if(s.engines===2)hull(g,[[0,radius*1.2,radius,-.3],[9,radius*1.2,radius,-.3],[16,radius,radius*.9,-.3]],m.skin,20).position.x=x;engine(g,x,-.2,17.5,radius,glows)}
+ }
+ for(const side of [-1,1]){stroke(g,[[side*w*.7,1.5,-5],[side*w*.8,1.5,4],[side*w*.7,1.2,11]],m.dark,.035);for(let i=0;i<5;i++)cuboid(g,.7,.05,.14,m.dark,side*w*.6,2.1,-2+i*.4)}
+ tube(g,.11,.11,1.4,shared.black,-w*.6,.4,-14,8);
+ g.userData.exhaust=glows;g.userData.variant=variant;g.userData.swingWings=swingWings;g.userData.sweepMax=s.sweepMax;g.userData.scheme=REFERENCES[variant].scheme;
+ for(const wing of swingWings){for(const pylon of wing.userData.pylons||[])batchStaticDetails(pylon,[]);batchStaticDetails(wing,[])}
+ batchStaticDetails(g,glows);return g;
 }
 
 export function createJet(variant='falcon',enemy=false){
+  if(EXTRA_AIRCRAFT[variant])return createCatalogJet(variant,enemy);
   if(variant==='a10')return createA10(enemy);
   if(variant==='f22'||variant==='f35')return createStealthFighter(variant,enemy);
   const stealth=variant==='wraith', colors=enemy?palettes.enemy:palettes[stealth?'wraith':'falcon'];
@@ -217,7 +306,7 @@ export function createJet(variant='falcon',enemy=false){
   const g=new T.Group();g.name=enemy?'Interceptor':stealth?'Wraith':'Falcon';const glows=[];
   hull(g,[[-23,.035,.035,0],[-20,1.0,.8,-.05],[-15,2,1.6,0],[-10,2.7,2.0,0],[-4,stealth?4.7:3,2.1,0],[3,stealth?5:3.2,1.95,0],[10,stealth?4.5:2.8,1.7,0],[15,stealth?3.8:2,1.5,0],[17,stealth?3.4:1.8,1.3,0]],m.skin);
   hull(g,[[-23.05,.025,.025,0],[-20.3,.9,.72,-.04],[-17.7,1.45,1.15,0]],m.dark);
-  finishPaint(m.skin);finishPaint(m.light);
+  finishPaint(m.skin);finishPaint(m.light);if(!enemy){applyLivery(m.skin,variant);applyLivery(m.light,variant)}
   canopy(g,m);
   // Dorsal spine and swept leading-edge extensions blend the cockpit into the wing roots.
   for(const side of [-1,1]){
@@ -267,7 +356,8 @@ export function createJet(variant='falcon',enemy=false){
   g.userData.exhaust=glows;g.userData.variant=stealth?'wraith':'falcon';batchStaticDetails(g,glows);return g;
 }
 
-export function updateJetVisuals(group,time,boost=false){
+export function updateJetVisuals(group,time,boost=false,flight={}){
+  updateWingMotion(group,flight);
   for(const e of group.userData.exhaust||[]){
     const pulse=1+Math.sin(time*47+e.phase)*.07+Math.sin(time*23)*.04;
     const extension=(boost?1.8:.75)*pulse;

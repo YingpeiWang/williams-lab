@@ -1,10 +1,11 @@
 import * as T from './three.module.js';
-import {AIRCRAFT,aircraftProfile} from './aircraft-profiles.js';
+import {REFERENCES} from './aircraft-reference.js';
+import {AIRCRAFT,aircraftProfile} from './aircraft-profiles.js?v=classic-20261209';
 import {SEEKER,acquireTarget,createLanding,createTakeoff,sampleFlight,addLandingGear} from './flight-systems.js';
 import {FlightAudio} from './sound.js?v=scenery-20261208';
 import {drawRadar} from './radar.js';
 import {resetEnemy,steerEnemy} from './enemy-ai.js?v=extreme-20261208';
-import {createJet,updateJetVisuals} from './aircraft.js?v=scenery-20261208';
+import {createJet,updateJetVisuals} from './aircraft.js?v=classic-20261209';
 import {createBase,updateBaseVisuals} from './bases.js';
 import {createEffects,createProjectileModel,orientProjectile} from './effects.js';
 import {improveEnvironment} from './environment.js?v=scenery-20261208';
@@ -15,7 +16,17 @@ function box(w,h,d,m,x=0,y=0,z=0,parent=scene){let o=new T.Mesh(new T.BoxGeometr
 let seed=73;function rand(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
 const environment=improveEnvironment(scene,renderer,sun,materials),vfx=createEffects(scene);
 function makeJet(enemy=false,variant='falcon'){const g=createJet(variant,enemy);scene.add(g);return g}
-const fleet=Object.fromEntries(Object.keys(AIRCRAFT).map(id=>[id,makeJet(false,id)]));for(const model of Object.values(fleet))model.visible=false;const landingGears=Object.values(fleet).map(addLandingGear);
+// Build the selector from the same catalog as the models. Only instantiate jets as requested.
+const groups=new Map();
+for(const id of ['a10','f22','f35','falcon','wraith',...Object.keys(AIRCRAFT).filter(id=>!['a10','f22','f35','falcon','wraith'].includes(id))]){
+ const p=AIRCRAFT[id],category=p.category||'Featured & originals';let group=groups.get(category);
+ if(!group){group=document.createElement('optgroup');group.label=category;groups.set(category,group)}
+ const option=document.createElement('option');option.value=id;option.textContent=`${p.name} · ${p.role}`;group.append(option);
+}
+$('aircraft').replaceChildren(...groups.values());$('aircraft').value='a10';$('hangar-count').textContent=`HANGAR · ${Object.keys(AIRCRAFT).length} AIRCRAFT`;
+const fleet={},landingGears=[];
+function ensureAircraft(id){if(!fleet[id]){fleet[id]=makeJet(false,id);fleet[id].visible=false;landingGears.push(addLandingGear(fleet[id]))}return fleet[id]}
+ensureAircraft('a10');
 const profile=()=>aircraftProfile($('aircraft').value);const sound=new FlightAudio();let sequence=null,pausedState='playing',sequenceLabel='',gearAmount=1;
 const targets=[],enemies=[],shots=[];const bases=[[-700,-1700,'ALPHA'],[900,-3700,'BRAVO'],[-1100,-6000,'CHARLIE']];
 for(const [x,z,name] of bases)targets.push(...createBase(scene,x,z,name));
@@ -61,7 +72,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{clearInput();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();pause()}});
 function refreshAircraftInfo(){
- const p=profile();$('airframe-name').textContent=p.name.toUpperCase();$('aircraft-info').textContent=`${p.role} · ${p.bombs} bombs · ${p.missiles} missiles. ${p.description} All aircraft retain 6× armor and firepower.`;
+ const p=profile();ensureAircraft($('aircraft').value);$('airframe-name').textContent=p.name.toUpperCase();$('aircraft-info').textContent=`${p.role} · ${p.bombs} bombs · ${p.missiles} missiles. ${p.description} Finish: ${REFERENCES[$('aircraft').value]?.scheme||'Original'}. Arcade loadouts. All aircraft retain 6× armor and firepower.`;
  if(state==='ready'||state==='base'){hull=MAX_HULL;bombs=p.bombs;missiles=p.missiles}
 }
 $('aircraft').addEventListener('change',refreshAircraftInfo);refreshAircraftInfo();
@@ -91,6 +102,6 @@ if(targets.every(t=>t.hp<=0))finish(true);if(Math.abs(pos.x)>10000||Math.abs(pos
 const visualDt=state==='paused'?0:dt;vfx.update(visualDt);updateBaseVisuals(time);
 const active=fleet[$('aircraft').value]||fleet.falcon;for(const model of Object.values(fleet))model.visible=model===active;
 for(const gear of landingGears){gear.visible=gearAmount>.01;gear.scale.y=Math.max(.01,gearAmount)}
-active.position.copy(pos);active.rotation.set(pitch,yaw,bank+roll,'YXZ');updateJetVisuals(active,time,!!(keys.ShiftLeft||keys.ShiftRight||state==='takeoff'));for(const e of enemies)if(e.hp>0)updateJetVisuals(e.mesh,time,false);
+active.position.copy(pos);active.rotation.set(pitch,yaw,bank+roll,'YXZ');updateJetVisuals(active,time,!!(keys.ShiftLeft||keys.ShiftRight||state==='takeoff'),{dt:visualDt,speed,cruise:profile().cruise,maxSpeed:profile().boost,gear:gearAmount,forceExtended:state!=='playing'});for(const e of enemies)if(e.hp>0)updateJetVisuals(e.mesh,time,false);
 const cinematic=state==='landing'||state==='takeoff'||state==='base';let back=new T.Vector3(cinematic?62:0,cinematic?29:23,cinematic?100:78).applyAxisAngle(up,yaw).add(pos);camera.position.lerp(back,1-Math.exp(-dt*6));camera.lookAt(pos.clone().addScaledVector(new T.Vector3(-Math.sin(yaw),.035,-Math.cos(yaw)),200));environment.update(pos,time);
 marker.visible=state==='playing';$('reticle').style.display=state==='playing'?'block':'none';sound.update({speed,maxSpeed:profile().boost,engine:profile().engine,active:['playing','landing','takeoff'].includes(state),boost:!!(keys.ShiftLeft||keys.ShiftRight),warning:shots.some(s=>s.type==='sam'),locked:!!locked&&lockTime>=SEEKER.lockSeconds});hud();renderer.render(scene,camera)}camera.position.set(65,48,990);requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

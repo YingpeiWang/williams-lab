@@ -1,6 +1,6 @@
 # Skystrike
 
-A standalone browser-based 3D jet combat game built with JavaScript and Three.js. Choose the A-10 Warthog, F-22 Raptor, F-35 Lightning II, Falcon, or Wraith; raid three enemy bases and defeat twelve interceptors. The current version includes detailed aircraft and base models, smoke and explosion effects, harder enemy defenses, and 6× player armor and weapon damage.
+A standalone browser-based 3D jet combat game built with JavaScript and Three.js. Choose from 30 flyable jets; raid three enemy bases and defeat twelve interceptors. The current version includes detailed aircraft and base models, smoke and explosion effects, harder enemy defenses, and 6× player armor and weapon damage.
 
 ## Play in your browser
 
@@ -30,15 +30,42 @@ Choose an aircraft before takeoff or after landing at home base. The aircraft me
 
 | Aircraft | Game role | Bombs | Missiles |
 | --- | --- | --- | --- |
-| A-10 Warthog | Armored ground attack, powerful rotary cannon | 18 | 8 |
-| F-22 Raptor | Fast, agile air superiority | 8 | 18 |
+| F-14 Tomcat | Fleet interceptor | 10 | 20 |
+| F-15 Eagle | Heavy air superiority | 10 | 22 |
+| F-16 Fighting Falcon | Agile multirole | 8 | 12 |
+| F/A-18E Super Hornet | Carrier multirole | 14 | 16 |
+| F-4 Phantom II | Heavy multirole | 16 | 12 |
+| F-5 Tiger II | Light dogfighter | 6 | 10 |
+| F-104 Starfighter | High-speed interceptor | 6 | 10 |
+| F-117 Nighthawk | Stealth strike | 24 | 6 |
+| AV-8B Harrier II | Close air support | 20 | 10 |
+| A-6 Intruder | Heavy attack | 30 | 6 |
+| A-7 Corsair II | Armored attack | 26 | 8 |
+| Su-27 Flanker | Long-range fighter | 10 | 20 |
+| Su-33 Flanker-D | Carrier fighter | 14 | 20 |
+| Su-35 Flanker-E | Supermaneuverable fighter | 10 | 22 |
+| Su-57 Felon | Stealth air superiority | 10 | 20 |
+| MiG-21 Fishbed | Light delta interceptor | 6 | 8 |
+| MiG-29 Fulcrum | Front-line dogfighter | 8 | 14 |
+| MiG-31 Foxhound | Heavy interceptor | 8 | 24 |
+| Dassault Rafale | Canard multirole | 16 | 16 |
+| Eurofighter Typhoon | Agile interceptor | 10 | 20 |
+| Saab JAS 39 Gripen | Light multirole | 8 | 14 |
+| Mirage 2000 | Delta-wing fighter | 10 | 12 |
+| Panavia Tornado | Low-level strike | 24 | 10 |
+| Chengdu J-10 | Canard multirole | 12 | 14 |
+| Chengdu J-20 | Heavy stealth fighter | 12 | 22 |
+| A-10 Warthog | Armored ground attack | 18 | 8 |
+| F-22 Raptor | Fast air superiority | 8 | 18 |
 | F-35 Lightning II | Balanced multirole | 12 | 14 |
-| Falcon | Original agile multirole | 12 | 12 |
-| Wraith | Original armored strike | 12 | 12 |
+| Falcon | Agile multirole | 12 | 12 |
+| Wraith | Armored strike | 12 | 12 |
 
-All aircraft retain 6× armor and firepower. Flight speeds, handling, weapon rates, and loadouts are arcade balancing choices, not real-world specifications. The F-35 model represents the conventional-takeoff F-35A; there is no hover mode.
+All 30 jets have distinct procedural geometry, including aircraft-specific wing planforms, canards, tail arrangements, engine layouts, and cockpit proportions. F-14 and Tornado wings sweep progressively with airspeed, using smooth hydraulic-style motion and automatic extension for takeoff and landing. The grouped hangar selector is generated from the aircraft catalog, and models load when first selected.
 
-The procedural models draw on these visual references: [USAF A-10 fact sheet](https://www.af.mil/Portals/1/documents/aboutus/FactSheets/A10_Thunderbolt_II.pdf), [National Museum of the USAF F-22](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196040/AFmuseum/lockheed-martin-f-22a-raptor/), and [USAF F-35A fact sheet](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/478441/f-35a-lightning-ii/).
+All aircraft retain 6× armor and firepower. These are stylized original models with arcade performance and loadouts, not exact aircraft simulations. The Harrier and F-35 use runway takeoff only; there is no hover mode. The F-117 receives fictional guns and missiles for gameplay.
+
+Visual references include the [US Navy F-14 collection](https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f-14a-tomcat.html), [Lockheed Martin F-16](https://www.lockheedmartin.com/en-us/products/f-16.html), [Dassault Rafale design](https://www.dassault-aviation.com/fr/defense/rafale/concevoir-et-optimiser/), and [Saab Gripen](https://www.saab.com/products/gripen-e-series). No manufacturer models or textures are included.
 
 ## Controls
 
@@ -60,7 +87,12 @@ Destroy radar towers to stop their homing missiles. Boost and turn sharply when 
 
 - `index.html`: game screen, menu, and controls
 - `game.js`: gameplay and player controls
-- `aircraft.js`: five distinct aircraft models and engine effects
+- `aircraft.js`: 30 distinct aircraft models and engine effects
+- `aircraft-reference.js`: representative proportions and classic color schemes
+- `aircraft-finishes.js`: procedural camouflage and paint shaders
+- `wing-animation.js`: synchronized, frame-rate-independent wing sweep
+- `wing-animation.test.mjs`: wing motion, landing extension, pause, and pylon alignment tests
+- `aircraft-catalog.js`: expanded aircraft roster, shape parameters, and arcade profiles
 - `aircraft-profiles.js`: aircraft selection and arcade performance/loadouts
 - `aircraft.test.mjs`: model and profile regression checks (run with `node aircraft.test.mjs`)
 - `bases.js`: airfield models and radar animation
@@ -88,3 +120,44 @@ Extreme difficulty doubles the defenders to twelve interceptors with 420 hull ea
 Radar batteries launch every 3.5–5.5 seconds within 3.2 km. Interceptors can launch missiles while facing the player during an attack pass, every 6–8 seconds within 2.6 km. There are at most six enemy missiles active. They deal 90 damage, fly at 440 game units per second, and turn at 0.6 radians per second. Radar destruction stops ground launches; surviving interceptors remain a missile threat.
 
 Interceptors attack at 340 game units per second and regroup for 4.5–6 seconds between passes. They still break off after 1.5 seconds of close tail pursuit. Player 6× armor and firepower, missile sensitivity, takeoff protection, and repair/rearm at base are preserved. Enemy gun projectiles expire after four seconds to bound rendering cost under heavier fire.
+
+## Classic aircraft appearance
+
+The real-aircraft models use corrected span-to-length proportions, revised tailplane and canard sizes, national-style wing markings, and representative classic finishes. F-22/F-35 wing proportions are narrowed, the F-117 has an angular glazed canopy, and the MiG-21 has a green intake cone. These remain original stylized models, not exact replicas of particular airframes. Falcon and Wraith are fictional.
+
+| Aircraft | Representative finish |
+| --- | --- |
+| A-10 Warthog | European One green / charcoal |
+| F-22 Raptor | Two-tone Raptor gray |
+| F-35 Lightning II | Dark gray with lighter panel edging |
+| F-14 Tomcat | Classic gull gray / white, black and yellow tails |
+| F-15 Eagle | Ghost gray air superiority |
+| F-16 Fighting Falcon | Three-tone tactical gray |
+| F/A-18E Super Hornet | US Navy ghost gray |
+| F-4 Phantom II | Southeast Asia tan / two greens |
+| F-5 Tiger II | Tactical tan / green camouflage |
+| F-104 Starfighter | Natural metal with white wings |
+| F-117 Nighthawk | Matte black stealth finish |
+| AV-8B Harrier II | Marine gray / green camouflage |
+| A-6 Intruder | Navy gull gray over white |
+| A-7 Corsair II | Navy gull gray over white |
+| Su-27 Flanker | Classic three-tone Flanker blue |
+| Su-33 Flanker-D | Naval blue camouflage |
+| Su-35 Flanker-E | Blue-gray Flanker camouflage |
+| Su-57 Felon | Gray digital camouflage |
+| MiG-21 Fishbed | Natural metal / green intake cone |
+| MiG-29 Fulcrum | Gray / green Fulcrum camouflage |
+| MiG-31 Foxhound | Interceptor gray |
+| Dassault Rafale | French blue-gray |
+| Eurofighter Typhoon | RAF air-defense gray |
+| Saab JAS 39 Gripen | Swedish two-tone gray |
+| Mirage 2000 | French blue / gray camouflage |
+| Panavia Tornado | RAF green / gray wraparound |
+| Chengdu J-10 | PLAAF tactical gray |
+| Chengdu J-20 | Two-tone stealth gray |
+| Falcon | Original Falcon gray |
+| Wraith | Original Wraith charcoal |
+
+F-14 sweep ranges from an approximately 20° extended planform toward 68°; Tornado from 25° toward 67°. Both wings share one critically damped motion state. Takeoff and landing command extension, pause freezes the mechanism, and the Tornado weapon pylons counter-rotate to stay aligned with the fuselage.
+
+Proportion and finish references include the [USAF F-15 fact sheet](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104501/f-15-eagle/level/f-15-eagle/), [USAF aircraft facility dimensions](https://nibs-s3-wbdg3-production.s3.us-east-1.amazonaws.com/FFC/AF/AFMAN/afman32-1084.pdf), [Rafale dimensions](https://www.dassault-aviation.com/en/defense/rafale/specifications-and-performance-data/), [museum F-4 camouflage photographs](https://www.nationalmuseum.af.mil/Upcoming/Photos/igphoto/2000271009/), [Smithsonian aircraft camouflage](https://airandspace.si.edu/air-and-space-quarterly/issue-19/military-aircraft-camouflage), and [Tornado airworthiness review](https://data.parliament.uk/DepositedPapers/Files/DEP2014-0690/20140502-Tornado_Airworthiness_Review_Team_report-REDACTED.pdf). All paint and geometry is generated locally; no reference images are redistributed.
