@@ -5,7 +5,7 @@ import {SEEKER,acquireTarget,createLanding,createTakeoff,sampleFlight,addLanding
 import {FlightAudio} from './sound.js?v=scenery-20261208';
 import {drawRadar} from './radar.js';
 import {resetEnemy,steerEnemy} from './enemy-ai.js?v=extreme-20261208';
-import {createJet,updateJetVisuals} from './aircraft.js?v=classic-20261209';
+import {createJet,updateJetVisuals} from './aircraft.js?v=tomcat-open-20261209';
 import {createBase,updateBaseVisuals} from './bases.js';
 import {createEffects,createProjectileModel,orientProjectile} from './effects.js';
 import {improveEnvironment} from './environment.js?v=scenery-20261208';
@@ -102,6 +102,6 @@ if(targets.every(t=>t.hp<=0))finish(true);if(Math.abs(pos.x)>10000||Math.abs(pos
 const visualDt=state==='paused'?0:dt;vfx.update(visualDt);updateBaseVisuals(time);
 const active=fleet[$('aircraft').value]||fleet.falcon;for(const model of Object.values(fleet))model.visible=model===active;
 for(const gear of landingGears){gear.visible=gearAmount>.01;gear.scale.y=Math.max(.01,gearAmount)}
-active.position.copy(pos);active.rotation.set(pitch,yaw,bank+roll,'YXZ');updateJetVisuals(active,time,!!(keys.ShiftLeft||keys.ShiftRight||state==='takeoff'),{dt:visualDt,speed,cruise:profile().cruise,maxSpeed:profile().boost,gear:gearAmount,forceExtended:state!=='playing'});for(const e of enemies)if(e.hp>0)updateJetVisuals(e.mesh,time,false);
+active.position.copy(pos);active.rotation.set(pitch,yaw,bank+roll,'YXZ');updateJetVisuals(active,time,!!(keys.ShiftLeft||keys.ShiftRight||state==='takeoff'),{dt:visualDt,speed,cruise:profile().cruise,maxSpeed:profile().boost,gear:gearAmount,boosting:state==='playing'&&!!(keys.ShiftLeft||keys.ShiftRight),forceExtended:state!=='playing'});for(const e of enemies)if(e.hp>0)updateJetVisuals(e.mesh,time,false);
 const cinematic=state==='landing'||state==='takeoff'||state==='base';let back=new T.Vector3(cinematic?62:0,cinematic?29:23,cinematic?100:78).applyAxisAngle(up,yaw).add(pos);camera.position.lerp(back,1-Math.exp(-dt*6));camera.lookAt(pos.clone().addScaledVector(new T.Vector3(-Math.sin(yaw),.035,-Math.cos(yaw)),200));environment.update(pos,time);
 marker.visible=state==='playing';$('reticle').style.display=state==='playing'?'block':'none';sound.update({speed,maxSpeed:profile().boost,engine:profile().engine,active:['playing','landing','takeoff'].includes(state),boost:!!(keys.ShiftLeft||keys.ShiftRight),warning:shots.some(s=>s.type==='sam'),locked:!!locked&&lockTime>=SEEKER.lockSeconds});hud();renderer.render(scene,camera)}camera.position.set(65,48,990);requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

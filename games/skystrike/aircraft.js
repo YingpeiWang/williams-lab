@@ -2,7 +2,7 @@ import * as T from './three.module.js';
 import {EXTRA_AIRCRAFT} from './aircraft-catalog.js';
 import {REFERENCES,referenceShape} from './aircraft-reference.js';
 import {applyLivery} from './aircraft-finishes.js';
-import {updateWingMotion} from './wing-animation.js';
+import {updateWingMotion} from './wing-animation.js?v=tomcat-open-20261209';
 
 // Aircraft are authored nose-forward along -Z. All dimensions are game-world units.
 const palettes = {

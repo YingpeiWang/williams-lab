@@ -14,7 +14,7 @@ for(const id of Object.keys(AIRCRAFT)){
  assert(meshes>0&&meshes<60,'Batched model stays within the draw-call budget');assert(vertices>1000);
  const sig=vertices+':'+sum.toFixed(2);assert(!signatures.has(sig),'Each aircraft has distinct geometry');signatures.add(sig);
  assert.equal(model.userData.exhaust.length,EXTRA_AIRCRAFT[id]?(EXTRA_AIRCRAFT[id].shape.flatExhaust?0:EXTRA_AIRCRAFT[id].shape.engines):{a10:0,f22:2,f35:1,falcon:1,wraith:2}[id]);
- if(['f14','tornado'].includes(id)){assert.equal(model.userData.swingWings.length,2);updateJetVisuals(model,0,true,{speed:p.boost,gear:1});assert(model.userData.swingWings.every(w=>w.rotation.y===0),'Wings stay extended during takeoff');updateJetVisuals(model,1,true,{speed:p.boost,cruise:p.cruise,maxSpeed:p.boost});assert(model.userData.swingWings.every(w=>Math.abs(w.rotation.y)>0))}
+ if(['f14','tornado'].includes(id)){assert.equal(model.userData.swingWings.length,2);updateJetVisuals(model,0,true,{speed:p.boost,gear:1});assert(model.userData.swingWings.every(w=>w.rotation.y===0),'Wings stay extended during takeoff');updateJetVisuals(model,1,true,{speed:p.boost,cruise:p.cruise,maxSpeed:p.boost,boosting:true});assert(model.userData.swingWings.every(w=>Math.abs(w.rotation.y)>0))}
  const gear=addLandingGear(model);for(const t of [0,.5,2,10]){updateJetVisuals(model,t,true);const pose=sampleFlight(createTakeoff(),t);gear.scale.y=Math.max(.01,pose.gear);model.position.copy(pose.position);model.updateMatrixWorld(true);model.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)))}
  const bounds=new T.Box3().setFromObject(model);assert(bounds.getSize(new T.Vector3()).x>15);
  console.log(`${p.name}: ${meshes} meshes, ${vertices} vertices; geometry, engines, and gear passed.`);
