@@ -171,3 +171,7 @@ All 30 jets use filtered pitch, yaw, and roll rates with responsiveness based on
 Enemy aircraft bank into their existing attack and breakaway paths. Return-to-base autopilot levels the aircraft progressively. The chase camera follows the actual climb direction with a small bank tilt and a smoothed look-ahead point; pause freezes it. These changes improve the feel of the arcade model rather than simulating real aircraft aerodynamics.
 
 Run `node flight-handling.test.mjs` to check all 30 profiles at 30, 60, and 120 fps, input reversals, release settling, pitch limits, pause, and camera tracking.
+
+## Raised cockpit canopies
+
+All aircraft use glazing that rises from a raised fuselage sill, with a shaped windshield, window seals, and distinct framing. Bubble canopies retain a clear overhead arch; tandem-seat aircraft have longer divided canopies and two seat silhouettes; the A-6 has side-by-side seats; the F-117 keeps angular glazing and framing. Reflective tinted glass and recessed cockpit tubs separate the canopy visually from the airframe. Model checks cover canopy height, forward placement, and outward-facing glass normals.

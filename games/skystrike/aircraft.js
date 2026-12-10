@@ -62,12 +62,30 @@ function engine(parent,x,y,z,radius,glows){
   const disk=mesh(parent,new T.CircleGeometry(radius*.75,24),coreMaterial,x,y,z+1.4);
   glows.push({core,halo,disk,origin:z,phase:glows.length*1.6});
 }
-function canopy(parent,materials,glassMaterial=shared.glass){
-  const base=mesh(parent,new T.SphereGeometry(1,24,12),materials.dark,0,2.0,-8.9);base.scale.set(2.3,.65,6.7);
-  const glass=mesh(parent,new T.SphereGeometry(1,28,16),glassMaterial,0,2.8,-9.5);glass.scale.set(1.87,2.0,5.6);
-  stroke(parent,[[0,3.0,-14.9],[0,4.55,-12.6],[0,4.8,-9.5],[0,4.0,-5.6]],materials.skin,.06);
-  const hoop=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI;hoop.push([1.78*Math.cos(a),2.8+1.88*Math.sin(a),-7.2])}stroke(parent,hoop,materials.light,.075);
-  for(const side of [-1,1])stroke(parent,[[side*.45,2.7,-14.9],[side*1.65,2.6,-12],[side*1.9,2.5,-8.5],[side*1.2,2.4,-4.6]],materials.dark,.1);
+function canopy(parent,materials,glassMaterial=shared.glass,variant='falcon'){
+  const tandem=['f14','f4','mig31','tornado'].includes(variant),sideBySide=variant==='a6';
+  const bubble=['f16','f22','f35','harrier'].includes(variant);
+  const baseY=2.5,height=bubble?3.05:sideBySide?2.65:tandem?2.8:2.85;
+  const width=sideBySide?1.95:1.88,front=-15.3,back=-4.1;
+  // Raised sill follows the upper fuselage; the glazed arch starts above it.
+  hull(parent,[[front-.35,.18,.12,2.25],[front+1.1,1.5,.28,2.32],[-10.2,width+.28,.32,2.34],[-6,width+.12,.28,2.32],[back+.45,.45,.1,2.2]],materials.skin,20);
+  const rows=[{t:0,w:.16,h:.08},{t:.12,w:.66,h:.43},{t:.27,w:.95,h:.88},{t:.46,w:1,h:1},{t:.69,w:.97,h:.93},{t:.87,w:.7,h:.56},{t:1,w:.12,h:.06}];
+  const verts=[],indices=[],segments=20;
+  for(const r of rows)for(let j=0;j<=segments;j++){const angle=j/segments*Math.PI;verts.push(Math.cos(angle)*width*r.w,baseY+Math.sin(angle)*height*r.h,T.MathUtils.lerp(front,back,r.t))}
+  for(let i=0;i<rows.length-1;i++)for(let j=0;j<segments;j++){const k=i*(segments+1)+j,n=k+segments+1;indices.push(k,k+1,n,k+1,n+1,n)}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+  const glazing=glassMaterial.clone();glazing.name=`canopy-glass-${variant}`;glazing.metalness=.3;glazing.roughness=.095;glazing.clearcoat=1;glazing.envMapIntensity=1.8;glazing.transparent=true;glazing.opacity=.84;glazing.depthWrite=false;
+  mesh(parent,geo,glazing);
+  // Window seals and windshield bows follow the same arch as the glass.
+  for(const side of [-1,1])stroke(parent,rows.map(r=>[side*width*r.w,baseY+.015,T.MathUtils.lerp(front,back,r.t)]),materials.dark,.075);
+  function bow(index,radius=.075){const r=rows[index],points=[];for(let i=0;i<=20;i++){const angle=i/20*Math.PI;points.push([Math.cos(angle)*(width*r.w+.025),baseY+Math.sin(angle)*(height*r.h+.025),T.MathUtils.lerp(front,back,r.t)])}stroke(parent,points,materials.skin,radius)}
+  bow(1,.085);if(tandem)bow(3,.09);if(!bubble)bow(5,.07);
+  if(sideBySide)stroke(parent,rows.slice(0,4).map(r=>[0,baseY+height*r.h+.035,T.MathUtils.lerp(front,back,r.t)]),materials.skin,.065);
+  // Recessed cockpit tub and visible seat/headrest silhouettes give the canopy depth.
+  cuboid(parent,width*1.55,.18,7.4,shared.black,0,baseY+.08,-9.5);
+  const seats=sideBySide?[[-.75,-9],[.75,-9]]:tandem?[[0,-11.2],[0,-7.4]]:[[0,-9.2]];
+  for(const [x,z]of seats){const seat=cuboid(parent,.85,1.35,1.05,shared.black,x,baseY+.85,z);seat.rotation.x=-.12;cuboid(parent,.62,.38,.48,materials.dark,x,baseY+1.7,z+.08)}
+  parent.userData.canopy={variant,baseY,height,layout:sideBySide?'side-by-side':tandem?'tandem':'single'};
 }
 function oldWingMarking(parent,x,y,z,material){
   const circle=mesh(parent,new T.RingGeometry(.65,.85,20),material,x,y,z);circle.rotation.x=-Math.PI/2;
@@ -155,7 +173,7 @@ function createA10(enemy){
   const g=new T.Group(),m=modelMaterials('a10',enemy);g.name='A-10 Warthog';
   hull(g,[[-21.2,.9,1.15,-.2],[-19.8,2.05,1.65,-.15],[-15,2.7,2.2],[-9,2.9,2.5],[-1,3.1,2.7],[6,2.7,2.3],[12,1.9,1.7],[19,.65,.9],[21,.2,.4]],m.skin);
   const noseCap=mesh(g,new T.SphereGeometry(1,16,10),m.dark,0,-.2,-20.4);noseCap.scale.set(1.7,1.35,1.2);
-  const cockpit=new T.Group();cockpit.position.set(0,.6,-1.1);cockpit.scale.set(.9,1,1);g.add(cockpit);canopy(cockpit,m,m.glass);
+  const cockpit=new T.Group();cockpit.position.set(0,.6,-1.1);cockpit.scale.set(.9,1,1);g.add(cockpit);canopy(cockpit,m,m.glass,'a10');
   for(const side of [-1,1]){
     const sx=x=>side*x;
     // The Warthog's broad, almost unswept wing is its defining planform.
@@ -186,7 +204,7 @@ function createStealthFighter(variant,enemy){
   const width=raptor?5.3:4.4;
   hull(g,[[-23,.035,.035],[-20,1.3,.7],[-15,2.4,1.5],[-9,3.2,2.15],[-3,width,raptor?2.1:2.8],[4,width,raptor?2:2.7],[10,raptor?4.8:3.5,2.05],[15,raptor?4.5:2.6,1.8],[18,raptor?3.8:2.4,1.6]],m.skin,28);
   hull(g,[[-23.05,.03,.03],[-20.1,1.27,.68],[-16.8,1.99,1.21]],m.dark,24);
-  const cockpit=new T.Group();cockpit.position.y=raptor?.05:.55;cockpit.scale.set(raptor?.88:1.02,1,raptor?1.03:.95);g.add(cockpit);canopy(cockpit,m,m.glass);
+  const cockpit=new T.Group();cockpit.position.y=raptor?.05:.55;cockpit.scale.set(raptor?.88:1.02,1,raptor?1.03:.95);g.add(cockpit);canopy(cockpit,m,m.glass,variant);
   for(const side of [-1,1]){
     const sx=x=>side*x,tip=raptor?22.5:18.5;
     // Faceted chine and clipped trapezoidal wing blend into the engine shoulders.
@@ -240,12 +258,12 @@ function createCatalogJet(variant,enemy){
  if(s.intake!=='nose')hull(g,[[-n-.04,.03,.03],[-n+3,w*.34,.75],[-n+6,w*.58,1.3]],m.dark,s.faceted?4:24);
  const cockpit=new T.Group();cockpit.position.set(0,s.faceted?.15:.3,-1);cockpit.scale.set(s.cockpitWidth||.95,1,s.cockpit||1);g.add(cockpit);
  if(s.faceted){
-  const glass=new T.MeshPhysicalMaterial({color:0x283d43,metalness:.5,roughness:.12,flatShading:true});
-  hull(cockpit,[[-15,.15,.1,2],[-12,1.7,1.1,2.3],[-8,2,1.2,2.3],[-5,1.5,.1,2.1]],glass,4);
-  stroke(cockpit,[[0,2.1,-15],[0,3.4,-12],[0,3.5,-8],[0,2.2,-5]],m.dark,.09);
- }else{canopy(cockpit,m);}
+  const glass=new T.MeshPhysicalMaterial({name:'canopy-glass-f117',color:0x344c58,metalness:.35,roughness:.1,clearcoat:1,envMapIntensity:1.8,flatShading:true});
+  hull(cockpit,[[-15.5,.15,.1,2.6],[-12,1.7,2.15,2.8],[-8,2,2.25,2.8],[-4.8,1.5,.15,2.6]],glass,4);
+  stroke(cockpit,[[0,2.7,-15.5],[0,4.98,-12],[0,5.08,-8],[0,2.75,-4.8]],m.skin,.09);
+  for(const side of [-1,1]){stroke(cockpit,[[side*.15,2.6,-15.5],[side*1.7,2.8,-12],[side*2,2.8,-8],[side*1.5,2.6,-4.8]],m.dark,.1);stroke(cockpit,[[side*1.7,2.8,-12],[0,4.98,-12]],m.skin,.07)}
+ }else{canopy(cockpit,m,shared.glass,variant);}
 
- if((s.cockpit||1)>1.2){const hoop=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI;hoop.push([1.8*Math.cos(a),2.8+1.9*Math.sin(a),-10.7])}stroke(cockpit,hoop,m.light,.09)}
  const swingWings=[];
  for(const side of [-1,1]){
   const sx=x=>side*x,[span,rootZ,tipZ,tipBack,rootBack]=s.wing,root=s.pivot||w*.75,tipY=s.dihedral||0;
@@ -307,7 +325,7 @@ export function createJet(variant='falcon',enemy=false){
   hull(g,[[-23,.035,.035,0],[-20,1.0,.8,-.05],[-15,2,1.6,0],[-10,2.7,2.0,0],[-4,stealth?4.7:3,2.1,0],[3,stealth?5:3.2,1.95,0],[10,stealth?4.5:2.8,1.7,0],[15,stealth?3.8:2,1.5,0],[17,stealth?3.4:1.8,1.3,0]],m.skin);
   hull(g,[[-23.05,.025,.025,0],[-20.3,.9,.72,-.04],[-17.7,1.45,1.15,0]],m.dark);
   finishPaint(m.skin);finishPaint(m.light);if(!enemy){applyLivery(m.skin,variant);applyLivery(m.light,variant)}
-  canopy(g,m);
+  canopy(g,m,shared.glass,variant);
   // Dorsal spine and swept leading-edge extensions blend the cockpit into the wing roots.
   for(const side of [-1,1]){
     const sx=x=>side*x;
