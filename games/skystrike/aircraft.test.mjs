@@ -18,7 +18,7 @@ for(const id of Object.keys(AIRCRAFT)){
  const glazing=[];model.traverse(o=>{if(o.isMesh&&o.material.name.startsWith('canopy-glass-'))glazing.push(o)});
  assert(glazing.length>0,`${id} has separately shaded cockpit glazing`);
  const cockpitBounds=new T.Box3();for(const o of glazing){o.geometry.computeBoundingBox();cockpitBounds.union(o.geometry.boundingBox)}
- assert(cockpitBounds.max.y>5,`${id} canopy projects above the fuselage`);
+ assert(cockpitBounds.max.y>2.5,`${id} canopy projects above the fuselage`);
  assert(cockpitBounds.max.z<0,`${id} cockpit stays forward of the wings`);
  if(id!=='f117'){let roofCount=0,normalY=0;for(const o of glazing){const p=o.geometry.attributes.position,n=o.geometry.attributes.normal;for(let i=0;i<p.count;i++)if(p.getY(i)>cockpitBounds.max.y-.3){roofCount++;normalY+=n.getY(i)}}assert(roofCount>0&&normalY/roofCount>.5,`${id} glass normals face outward`)}
  const gear=addLandingGear(model);for(const t of [0,.5,2,10]){updateJetVisuals(model,t,true);const pose=sampleFlight(createTakeoff(),t);gear.scale.y=Math.max(.01,pose.gear);model.position.copy(pose.position);model.updateMatrixWorld(true);model.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)))}

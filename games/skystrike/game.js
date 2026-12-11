@@ -6,7 +6,7 @@ import {SEEKER,acquireTarget,createLanding,createTakeoff,sampleFlight,addLanding
 import {FlightAudio} from './sound.js?v=scenery-20261208';
 import {drawRadar} from './radar.js';
 import {resetEnemy,steerEnemy} from './enemy-ai.js?v=graceful-20261210';
-import {createJet,updateJetVisuals} from './aircraft.js?v=canopies-20261210';
+import {createJet,updateJetVisuals} from './aircraft.js?v=cockpit-fit-20261211';
 import {createBase,updateBaseVisuals} from './bases.js';
 import {createEffects,createProjectileModel,orientProjectile} from './effects.js';
 import {improveEnvironment} from './environment.js?v=scenery-20261208';

@@ -172,6 +172,8 @@ Enemy aircraft bank into their existing attack and breakaway paths. Return-to-ba
 
 Run `node flight-handling.test.mjs` to check all 30 profiles at 30, 60, and 120 fps, input reversals, release settling, pitch limits, pause, and camera tracking.
 
-## Raised cockpit canopies
+## Fitted cockpit canopies
 
-All aircraft use glazing that rises from a raised fuselage sill, with a shaped windshield, window seals, and distinct framing. Bubble canopies retain a clear overhead arch; tandem-seat aircraft have longer divided canopies and two seat silhouettes; the A-6 has side-by-side seats; the F-117 keeps angular glazing and framing. Reflective tinted glass and recessed cockpit tubs separate the canopy visually from the airframe. Model checks cover canopy height, forward placement, and outward-facing glass normals.
+All 30 aircraft have individual canopy dimensions. Each cockpit samples its own fuselage surface so the rim skirts meet the skin, with a lower, proportionate glass arch and thin window seals. Tandem aircraft have divided glazing and two seat silhouettes, the A-6 has a wider side-by-side cockpit, and the F-117 retains angular glazing. The windshield ends and underside are closed, and reflective tinted glass distinguishes the cockpit from its airframe.
+
+Run `node cockpit-fit.test.mjs` to check every aircraft for connected rim geometry, outward-facing rim normals, and canopy proportions. `node aircraft.test.mjs` and `node wing-animation.test.mjs` cover model geometry, draw-call limits, landing gear, and variable-sweep wings.
