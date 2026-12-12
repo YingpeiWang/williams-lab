@@ -1,10 +1,10 @@
-import {createSpecialAircraft} from './aircraft-special.js?v=hangar44-20261211';
+import {createSpecialAircraft} from './aircraft-special.js?v=team102-20261212';
 import * as T from './three.module.js';
-import {createCockpit} from './cockpits.js?v=hangar44-20261211';
-import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=hangar44-20261211';
-import {REFERENCES,referenceShape} from './aircraft-reference.js?v=hangar44-20261211';
-import {applyLivery} from './aircraft-finishes.js?v=hangar44-20261211';
-import {updateWingMotion} from './wing-animation.js?v=tomcat-open-20261209';
+import {createCockpit} from './cockpits.js?v=team102-20261212';
+import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=team102-20261212';
+import {REFERENCES,referenceShape} from './aircraft-reference.js?v=team102-20261212';
+import {applyLivery} from './aircraft-finishes.js?v=team102-20261212';
+import {updateWingMotion} from './wing-animation.js?v=team102-20261212';
 
 // Aircraft are authored nose-forward along -Z. All dimensions are game-world units.
 const palettes = {
@@ -75,6 +75,7 @@ function wingMarking(parent,x,y,z,material,style='us'){
  const disk=(r,m,h=0)=>{const o=mesh(g,new T.CircleGeometry(r,24),m,0,h,0);o.rotation.x=-Math.PI/2};
  const star=(r,m,h=0)=>{const shape=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,rr=i%2?r*.43:r;shape[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}shape.closePath();const o=mesh(g,new T.ShapeGeometry(shape),m,0,h,0);o.rotation.x=-Math.PI/2};
  if(style==='star'||style==='china'){star(1.2,white);star(1.04,red,.025);if(style==='china'){cuboid(g,3.5,.02,.4,yellow);cuboid(g,3.3,.025,.2,red,0,.03,0)}}
+ else if(style==='future'){const mark=paint(0x80dfff);panel(g,[[0,.04,-1.5],[1.1,.04,.7],[0,.04,.2],[-1.1,.04,.7]],[0,.03,0],mark)}
  else if(style==='japan'){disk(1.18,white);disk(.94,red,.025)}
  else if(['france','raf','sweden'].includes(style)){
   disk(1.15,style==='france'?red:blue);disk(.78,style==='sweden'?yellow:white,.02);disk(.38,style==='france'?blue:style==='sweden'?blue:red,.04);
@@ -83,7 +84,7 @@ function wingMarking(parent,x,y,z,material,style='us'){
 // Bake fixed detail into one draw call per finish; the exhaust remains independently animated.
 function batchStaticDetails(group,exhaust){
   const animated=new Set(exhaust.flatMap(e=>[e.core,e.halo,e.disk]));
-  for(const part of [...(group.userData.swingWings||[]),...(group.userData.pylons||[]),...(group.userData.propeller?[group.userData.propeller]:[])])part.traverse(o=>{if(o.isMesh)animated.add(o)});
+  for(const part of [...(group.userData.swingWings||[]),...(group.userData.pylons||[]),...(group.userData.foldingTips||[]),...(group.userData.propeller?[group.userData.propeller]:[])])part.traverse(o=>{if(o.isMesh)animated.add(o)});
   const batches=new Map();group.updateWorldMatrix(true,true);const inverse=group.matrixWorld.clone().invert();
   group.traverse(object=>{if(!object.isMesh||animated.has(object))return;let batch=batches.get(object.material);if(!batch){batch=[];batches.set(object.material,batch)}batch.push(object)});
   for(const [material,objects]of batches){
@@ -262,6 +263,8 @@ function createCatalogJet(variant,enemy){
  }
  if(s.ventral)for(const side of [-1,1])panel(g,[[side*1.5,-1,10],[side*1.8,-4,14],[side*1.8,-3.6,17],[side*1.5,-1,17]],[.2,0,0],m.dark);
  if(s.hook)stroke(g,[[0,-1.8,14],[0,-3.4,21],[0,-3.2,22]],shared.nozzleRim,.16);
+ if(s.doubleDelta)for(const side of [-1,1])panel(g,[[side*w*.5,.2,-15],[side*w*2,.2,-3],[side*s.wing[0]*.85,.2,8],[side*w,.2,7]],[0,.3,0],m.skin);
+ if(s.concept){const trim=new T.MeshBasicMaterial({color:s.glowColor});for(const side of [-1,1])stroke(g,[[side*(w+.3),.5,-8],[side*s.wing[0]*.85,.5,s.wing[2]+1],[side*s.wing[0]*.8,.5,s.wing[3]-.5]],trim,.09);for(const e of glows){e.core.material.color.set(s.glowColor);e.halo.material.color.set(s.glowColor)}}
  if(s.sting)hull(g,[[16,.8,.6],[21,.6,.4],[21+s.sting,.08,.08]],m.skin,12);
  for(let i=0;i<s.tails;i++){
   const side=s.tails===2?(i===0?-1:1):0,bx=side*(spacing||w*.6),tx=bx+side*(s.cant||0),height=s.tailHeight;
@@ -274,22 +277,23 @@ function createCatalogJet(variant,enemy){
  if(s.intake==='nose'){
   const lip=mesh(g,new T.TorusGeometry(1.6,.2,8,28),m.light,0,0,-n+.5);
   const mouth=mesh(g,new T.CircleGeometry(1.5,24),shared.black,0,0,-n+.4);mouth.rotation.y=Math.PI;
-  const cone=mesh(g,new T.ConeGeometry(.95,3.6,20),new T.MeshStandardMaterial({color:0x315f42,roughness:.55}),0,0,-n-.6);cone.rotation.x=-Math.PI/2;
+  if(s.noseCone!==false){const cone=mesh(g,new T.ConeGeometry(.95,3.6,20),new T.MeshStandardMaterial({color:0x315f42,roughness:.55}),0,0,-n-.6);cone.rotation.x=-Math.PI/2;}
  }
  if(s.harrier){for(const side of [-1,1])for(const z of [-3,7]){const nozzle=tube(g,.8,.95,1.7,shared.nozzle,side*(w+.5),-.8,z);nozzle.rotation.set(0,0,side*Math.PI/2);cuboid(g,.2,2,1,m.dark,side*s.wing[0]*.8,-1.2,6)}}
- for(let i=0;i<s.engines;i++){const x=s.engines===1?0:(i===0?-spacing:spacing);
+ for(let i=0;i<s.engines;i++){const x=s.engines===1?0:(i-(s.engines-1)/2)*spacing*2;
   if(s.flatExhaust){cuboid(g,3.3,1,3,shared.nozzle,x,0,17.8);cuboid(g,2.8,.5,.1,shared.black,x,0,19.35)}
-  else{if(s.engines===2)hull(g,[[0,radius*1.2,radius,-.3],[9,radius*1.2,radius,-.3],[16,radius,radius*.9,-.3]],m.skin,20).position.x=x;engine(g,x,-.2,17.5,radius,glows)}
+  else{if(s.engines>=2)hull(g,[[0,radius*1.2,radius,-.3],[9,radius*1.2,radius,-.3],[16,radius,radius*.9,-.3]],m.skin,20).position.x=x;engine(g,x,-.2,17.5,radius,glows)}
  }
  for(const side of [-1,1]){stroke(g,[[side*w*.7,1.5,-5],[side*w*.8,1.5,4],[side*w*.7,1.2,11]],m.dark,.035);for(let i=0;i<5;i++)cuboid(g,.7,.05,.14,m.dark,side*w*.6,2.1,-2+i*.4)}
  tube(g,.11,.11,1.4,shared.black,-w*.6,.4,-14,8);
+ if(s.concept)for(const e of glows){e.core.material.color.set(s.glowColor);e.halo.material.color.set(s.glowColor)}
  g.userData.exhaust=glows;g.userData.variant=variant;g.userData.swingWings=swingWings;g.userData.sweepMax=s.sweepMax;g.userData.scheme=REFERENCES[variant].scheme;
  for(const wing of swingWings){for(const pylon of wing.userData.pylons||[])batchStaticDetails(pylon,[]);batchStaticDetails(wing,[])}
  batchStaticDetails(g,glows);return g;
 }
 
 export function createJet(variant='falcon',enemy=false){
-  if(['spitfire','hurricane','b2','sr71'].includes(variant))return createSpecialAircraft(variant,enemy,{mesh,cuboid,tube,stroke,panel,hull,wingMarking,engine,bomb,batchStaticDetails,finishPaint,shared});
+  if(['spitfire','hurricane','b2','sr71','xb70','x43'].includes(variant))return createSpecialAircraft(variant,enemy,{mesh,cuboid,tube,stroke,panel,hull,wingMarking,engine,bomb,batchStaticDetails,finishPaint,shared});
   if(EXTRA_AIRCRAFT[variant])return createCatalogJet(variant,enemy);
   if(variant==='a10')return createA10(enemy);
   if(variant==='f22'||variant==='f35')return createStealthFighter(variant,enemy);
@@ -350,6 +354,12 @@ export function createJet(variant='falcon',enemy=false){
 
 export function updateJetVisuals(group,time,boost=false,flight={}){
   updateWingMotion(group,flight);
+  if(group.userData.foldingTips){
+    const dt=T.MathUtils.clamp(flight.dt??1/60,0,.1),cruise=flight.cruise??300,max=flight.maxSpeed??560;
+    const fraction=flight.forceExtended||flight.gear>.02?0:T.MathUtils.smoothstep(flight.speed||0,cruise+(max-cruise)*.15,max*.95);
+    const angle=T.MathUtils.damp(group.userData.tipAngle||0,fraction*65*Math.PI/180,1.8,dt);group.userData.tipAngle=angle;
+    for(const tip of group.userData.foldingTips)tip.rotation.z=-tip.userData.side*angle;
+  }
   if(group.userData.propeller){
     const dt=flight.dt??Math.max(0,Math.min(.05,time-(group.userData.propellerTime??time)));
     group.userData.propellerTime=time;

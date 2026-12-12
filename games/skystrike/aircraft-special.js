@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
-import {createCockpit} from './cockpits.js?v=hangar44-20261211';
-import {REFERENCES} from './aircraft-reference.js?v=hangar44-20261211';
-import {applyLivery} from './aircraft-finishes.js?v=hangar44-20261211';
+import {createCockpit} from './cockpits.js?v=team102-20261212';
+import {REFERENCES} from './aircraft-reference.js?v=team102-20261212';
+import {applyLivery} from './aircraft-finishes.js?v=team102-20261212';
 
 // Dedicated meshes for piston fighters, the flying wing, and the Blackbird.
 // All dimensions and weapons are scaled for this arcade world.
@@ -71,6 +71,43 @@ export function createSpecialAircraft(id,enemy,h){
    wingMarking(g,side*25,.4,1.8,m.marking,'us');
   }
   g.userData.flyingWing=true;
+ }else if(id==='xb70'){
+  g.name='XB-70 Valkyrie';
+  hull(g,[[-42,.02,.03],[-36,1.3,.9],[-31,2.15,1.7],[-25,2.2,1.9],[-17,2,1.7],[-9,2.5,1.5],[0,4,1.5],[15,4.8,1.5],[27,4.8,1.2]],m.skin,28);
+  createCockpit(g,m,shared.glass,id);
+  const tips=[];
+  for(const side of [-1,1]){
+   planform(g,[[0,-14],[side*15,11.9],[side*15,29],[0,29]],m.skin,.52);
+   const tip=new T.Group();tip.position.x=side*15;tip.userData.side=side;g.add(tip);
+   planform(tip,[[0,11.9],[side*9,25],[side*8.8,29],[0,29]],m.skin,.45);tips.push(tip);
+   stroke(g,[[side*15,.33,12],[side*15,.33,29]],m.dark,.05);
+   planform(g,[[side*1.8,-25],[side*8.7,-20],[side*8.3,-17],[side*1.8,-18]],m.skin,.28,1.2);
+   panel(g,[[side*6,1,12],[side*6,10.5,21],[side*6,10,25],[side*6,1,29]],[.32,0,0],m.skin);
+   wingMarking(g,side*10,.32,15,m.marking,'us');
+   // Tall twin intake walls below the central wing.
+   cuboid(g,.35,3.8,19,m.skin,side*6,-1.8,7);
+   cuboid(g,5.2,2.8,.15,shared.black,side*3,-1.8,-2.6);
+  }
+  cuboid(g,12.1,1,30,m.skin,0,-3.4,12);
+  cuboid(g,.4,3.3,17,m.skin,0,-1.8,6);
+  for(let i=0;i<6;i++)engine(g,(i-2.5)*1.95,-1.7,27, .86,glows);
+  g.userData.foldingTips=tips;for(const tip of tips)batchStaticDetails(tip,[]);
+ }else if(id==='x43'){
+  g.name='X-43A Hyper-X';g.userData.uncrewed=true;
+  hull(g,[[-20,.03,.03],[-11,1.7,.45],[-2,3.4,.85],[7,3.8,1.1],[15,3.5,.75],[16,2.8,.5]],m.skin,4);
+  createCockpit(g,m,shared.glass,id);
+  const bronze=new T.MeshStandardMaterial({color:0x9e753c,roughness:.55,metalness:.65});
+  for(const side of [-1,1]){
+   planform(g,[[side*2.6,-1],[side*8.7,12],[side*8.2,15.6],[side*3.1,15.5]],m.skin,.18);
+   panel(g,[[side*2.7,.6,6],[side*3.1,4.7,11],[side*3.3,4.5,15],[side*3.3,.5,16]],[.18,0,0],m.skin);
+   stroke(g,[[side*1.5,.3,-11],[side*3.25,.6,4],[side*3.3,.4,14]],m.light,.035);
+  }
+  // Exposed scramjet ramp, throat, and expansion nozzle beneath the wedge.
+  cuboid(g,3.4,.55,9,bronze,0,-1,2);
+  cuboid(g,2.8,.5,.18,shared.black,0,-1.2,-2.6);
+  panel(g,[[-1.7,-1,6],[1.7,-1,6],[2.9,-.55,15],[-2.9,-.55,15]],[0,.12,0],bronze);
+  cuboid(g,3.8,.18,.2,new T.MeshBasicMaterial({color:0xd7964d}),0,-.65,15);
+  wingMarking(g,5.7,.14,11,m.marking,'us');
  }else{
   g.name='SR-71 Blackbird';
   hull(g,[[-36,.02,.02],[-29,1,1.1],[-22,1.7,1.8],[-14,2,2.2],[-4,2.1,2.0],[10,1.8,1.55],[19,1.2,.8],[24,.1,.1]],m.skin,32);

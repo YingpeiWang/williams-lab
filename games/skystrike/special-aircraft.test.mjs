@@ -26,3 +26,11 @@ assert(b.x/b.z>2.4&&b.x/b.z<2.6,'B-2 has its broad flying-wing aspect ratio');as
 const sr71=createJet('sr71'),s=new T.Box3().setFromObject(sr71).getSize(new T.Vector3());assert(s.z>s.x*1.8,'Blackbird has a long slender planform');assert.equal(sr71.userData.exhaust.length,2);assert(AIRCRAFT.sr71.boost>AIRCRAFT.f22.boost);
 for(const category of ['Japanese jets','Chinese jets'])assert(Object.values(AIRCRAFT).filter(p=>p.category===category).length>3);
 console.log('Propellers, pause, tailwheel gear, wing shapes, B-2 proportions/loadout, SR-71 engines, and new hangar categories passed.');
+const xb70=createJet('xb70');assert.equal(xb70.userData.exhaust.length,6);assert.equal(xb70.userData.foldingTips.length,2);
+for(let i=0;i<240;i++)updateJetVisuals(xb70,i/60,true,{dt:1/60,speed:560,cruise:300,maxSpeed:560,gear:0});
+assert(xb70.userData.tipAngle>1.1&&xb70.userData.tipAngle<=65*Math.PI/180);
+for(const tip of xb70.userData.foldingTips)assert(tip.rotation.z*tip.userData.side<0,'Both Valkyrie wingtips fold downward');
+const angle=xb70.userData.tipAngle;updateJetVisuals(xb70,4,false,{dt:0,speed:0,gear:1});assert.equal(xb70.userData.tipAngle,angle,'Pause freezes wingtip hinges');
+for(let i=0;i<240;i++)updateJetVisuals(xb70,4+i/60,false,{dt:1/60,speed:120,gear:1,forceExtended:true});assert(xb70.userData.tipAngle<.002,'Valkyrie wingtips extend for landing');
+const x43=createJet('x43');assert(x43.userData.uncrewed&&x43.userData.cockpit.virtual);let windows=0;x43.traverse(o=>{if(o.isMesh&&o.material.name.startsWith('canopy-glass'))windows++});assert.equal(windows,0);assert(AIRCRAFT.x43.boost>AIRCRAFT.sr71.boost);
+console.log('XB-70 six-engine layout, downward tip folding, pause/landing extension, and uncrewed X-43 virtual flight deck passed.');

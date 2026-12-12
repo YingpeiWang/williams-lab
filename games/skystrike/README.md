@@ -1,6 +1,6 @@
 # Skystrike
 
-A standalone browser-based 3D air combat game built with JavaScript and Three.js. Choose from 44 flyable aircraft; raid three enemy bases and defeat twelve interceptors. The current version includes detailed aircraft and base models, smoke and explosion effects, harder enemy defenses, and 6× player armor and weapon damage.
+A standalone browser-based 3D air combat game built with JavaScript and Three.js. Choose from 102 flyable aircraft, including 24 original future concepts. Team Battle pairs you with 8 AI wingmen against 24 enemy jets and 6 enemy bases. Solo Raid retains 12 enemies and 3 bases. The current version includes detailed aircraft and base models, smoke and explosion effects, harder enemy defenses, and 6× player armor and weapon damage.
 
 ## Play in your browser
 
@@ -69,13 +69,71 @@ Choose an aircraft before takeoff or after landing at home base. The aircraft me
 | Hawker Hurricane | Rugged fighter-bomber | 12 | 0 |
 | B-2 Spirit | Flying-wing stealth bomber | 60 | 0 |
 | SR-71 Blackbird | High-speed reconnaissance | 6 | 8 |
+| XB-70 Valkyrie | Supersonic bomber prototype | 54 | 0 |
+| X-43A Hyper-X | Hypersonic research aircraft | 6 | 8 |
+| F-86 Sabre | Light dogfighter | 6 | 10 |
+| F-100 Super Sabre | Light dogfighter | 6 | 10 |
+| F-101 Voodoo | Heavy multirole | 16 | 12 |
+| F-102 Delta Dagger | Delta-wing fighter | 10 | 12 |
+| F-105 Thunderchief | Agile multirole | 8 | 12 |
+| F-106 Delta Dart | Delta-wing fighter | 10 | 12 |
+| F-8 Crusader | Armored attack | 26 | 8 |
+| A-4 Skyhawk | Armored attack | 26 | 8 |
+| F-111 Aardvark | Fleet interceptor | 10 | 20 |
+| YF-23 Black Widow II | Stealth air superiority | 10 | 20 |
+| Boeing X-32 | Stealth strike | 24 | 6 |
+| KAI FA-50 Golden Eagle | Agile multirole | 8 | 12 |
+| KAI KF-21 Boramae | Stealth air superiority | 10 | 20 |
+| HAL Tejas | Delta-wing fighter | 10 | 12 |
+| JF-17 Thunder | Agile multirole | 8 | 12 |
+| Mirage III | Delta-wing fighter | 10 | 12 |
+| Mirage F1 | Light dogfighter | 6 | 10 |
+| Super Etendard | Armored attack | 26 | 8 |
+| Saab 35 Draken | Delta-wing fighter | 10 | 12 |
+| Saab 37 Viggen | Light multirole | 8 | 14 |
+| Hawker Hunter | Light dogfighter | 6 | 10 |
+| SEPECAT Jaguar | Coastal strike | 18 | 10 |
+| Su-17 Fitter | Light delta interceptor | 6 | 8 |
+| Su-24 Fencer | Low-level strike | 24 | 10 |
+| Su-25 Frogfoot | Close air support | 20 | 10 |
+| Su-47 Berkut | Long-range fighter | 10 | 20 |
+| MiG-15 | Light delta interceptor | 6 | 8 |
+| MiG-17 | Light delta interceptor | 6 | 8 |
+| MiG-19 | Light delta interceptor | 6 | 8 |
+| MiG-23 Flogger | Low-level strike | 24 | 10 |
+| MiG-25 Foxbat | Heavy interceptor | 8 | 24 |
+| MiG-35 | Front-line dogfighter | 8 | 14 |
+| XF-70 Aurora | Fictional advanced fighter | 14 | 22 |
+| XF-71 Specter | Fictional advanced fighter | 18 | 24 |
+| XF-72 Valkyrie | Fictional advanced fighter | 22 | 26 |
+| XF-73 Nightshade | Fictional advanced fighter | 26 | 18 |
+| XF-74 Phoenix | Fictional advanced fighter | 14 | 20 |
+| XF-75 Tempest | Fictional advanced fighter | 18 | 22 |
+| XF-76 Eclipse | Fictional advanced fighter | 22 | 24 |
+| XF-77 Nova | Fictional advanced fighter | 26 | 26 |
+| XF-78 Obsidian | Fictional advanced fighter | 14 | 18 |
+| XF-79 Starling | Fictional advanced fighter | 18 | 20 |
+| XF-80 Revenant | Fictional advanced fighter | 22 | 22 |
+| XF-81 Thunderbolt X | Fictional advanced fighter | 26 | 24 |
+| XF-82 Aether | Fictional advanced fighter | 14 | 26 |
+| XF-83 Sentinel | Fictional advanced fighter | 18 | 18 |
+| XF-84 Ghostwing | Fictional advanced fighter | 22 | 20 |
+| XF-85 Vortex | Fictional advanced fighter | 26 | 22 |
+| XF-86 Nighthalo | Fictional advanced fighter | 14 | 24 |
+| XF-87 Stratos | Fictional advanced fighter | 18 | 26 |
+| XF-88 Peregrine | Fictional advanced fighter | 22 | 18 |
+| XF-89 Nebula | Fictional advanced fighter | 26 | 20 |
+| XF-90 Silverfang | Fictional advanced fighter | 14 | 22 |
+| XF-91 Firecrest | Fictional advanced fighter | 18 | 24 |
+| XF-92 Voidrunner | Fictional advanced fighter | 22 | 26 |
+| XF-93 Zenith | Fictional advanced fighter | 26 | 18 |
 | A-10 Warthog | Armored ground attack | 18 | 8 |
 | F-22 Raptor | Fast air superiority | 8 | 18 |
 | F-35 Lightning II | Balanced multirole | 12 | 14 |
 | Falcon | Agile multirole | 12 | 12 |
 | Wraith | Armored strike | 12 | 12 |
 
-All 44 aircraft have distinct procedural geometry, including aircraft-specific wing planforms, canards, tail arrangements, engine layouts, and cockpit proportions. F-14 and Tornado wings sweep progressively with airspeed, using smooth hydraulic-style motion and automatic extension for takeoff and landing. The grouped hangar selector is generated from the aircraft catalog, and models load when first selected.
+All 102 aircraft have distinct procedural geometry, including aircraft-specific wing planforms, canards, tail arrangements, engine layouts, and cockpit proportions. F-14 and Tornado wings sweep progressively with airspeed, using smooth hydraulic-style motion and automatic extension for takeoff and landing. The grouped hangar selector is generated from the aircraft catalog, and models load when first selected.
 
 All aircraft retain 6× armor and firepower. These are stylized original models with arcade performance and loadouts, not exact aircraft simulations. The Harrier and F-35 use runway takeoff only; there is no hover mode. The F-117 and SR-71 receive fictional combat weapons for gameplay. The Spitfire and Hurricane use guns and bombs without missiles; the B-2 carries 60 bombs and has no gun or missiles. Aircraft speeds and payload counts are arcade choices.
 
@@ -90,6 +148,8 @@ Visual references include the [US Navy F-14 collection](https://www.history.navy
 | Q / E | Roll left / right |
 | Shift | Hold for speed boost |
 | Space | Machine guns |
+| 1 | Switch chase / cockpit view |
+| F | Deploy player-only flares |
 | B | Drop bomb |
 | M | Fire heat-seeking missile after target lock |
 | Esc | Menu / resume |
@@ -101,7 +161,10 @@ Destroy radar towers to stop their homing missiles. Boost and turn sharply when 
 
 - `index.html`: game screen, menu, and controls
 - `game.js`: gameplay and player controls
-- `aircraft.js`: 44 distinct aircraft models and engine effects
+- `aircraft.js`, `aircraft-special.js`, `aircraft-expansion.js`: 102 aircraft models and engine effects
+- `mission.js`, `squadron.js`: mission modes, factions, lightweight AI models, and wingmen
+- `viewpoints.js`: chase / cockpit camera switching
+- `countermeasures.js`: player-only flare inventory, decoys, and visuals
 - `aircraft-reference.js`: representative proportions and classic color schemes
 - `aircraft-finishes.js`: procedural camouflage and paint shaders
 - `wing-animation.js`: synchronized, frame-rate-independent wing sweep
@@ -131,9 +194,9 @@ Original procedural coastal scenery inspired by the landscape presentation in [G
 
 ## Difficulty tuning
 
-Extreme difficulty doubles the defenders to twelve interceptors with 420 hull each. Hangars, fuel targets, and radar towers have 1200/1000/1500 hull, so raids require repeated hits. Enemy guns fire every 0.42 seconds on the ground and 0.28 seconds during aircraft attack passes; gun hits deal 30 damage before aircraft damage reduction.
+Solo Raid has twelve interceptors; Team Battle has twenty-four. Each has 420 hull. Hangars, fuel targets, and radar towers have 1200/1000/1500 hull, so raids require repeated hits. Enemy guns fire every 0.42 seconds on the ground and 0.28 seconds during aircraft attack passes; gun hits deal 30 damage before aircraft damage reduction.
 
-Radar batteries launch every 3.5–5.5 seconds within 3.2 km. Interceptors can launch missiles while facing the player during an attack pass, every 6–8 seconds within 2.6 km. There are at most six enemy missiles active. They deal 90 damage, fly at 440 game units per second, and turn at 0.6 radians per second. Radar destruction stops ground launches; surviving interceptors remain a missile threat.
+Radar batteries launch every 3.5–5.5 seconds within 3.2 km. Interceptors can launch missiles while facing the player during an attack pass, every 6–8 seconds within 2.6 km. There are at most six enemy missiles active in Solo Raid and ten in Team Battle. They deal 90 damage, fly at 440 game units per second, and turn at 0.6 radians per second. Radar destruction stops ground launches; surviving interceptors remain a missile threat.
 
 Interceptors attack at 340 game units per second and regroup for 4.5–6 seconds between passes. They still break off after 1.5 seconds of close tail pursuit. Player 6× armor and firepower, missile sensitivity, takeoff protection, and repair/rearm at base are preserved. Enemy gun projectiles expire after four seconds to bound rendering cost under heavier fire.
 
@@ -182,6 +245,64 @@ The real-aircraft models use corrected span-to-length proportions, revised tailp
 | Hawker Hurricane | RAF temperate land camouflage |
 | B-2 Spirit | Dark charcoal stealth finish |
 | SR-71 Blackbird | Blackbird iron-black finish |
+| XB-70 Valkyrie | Valkyrie white / dark engine pack |
+| X-43A Hyper-X | Hyper-X charcoal / bronze belly |
+| F-86 Sabre | Representative tactical tan / green camouflage |
+| F-100 Super Sabre | Representative tactical tan / green camouflage |
+| F-101 Voodoo | Representative southeast asia tan / two greens |
+| F-102 Delta Dagger | Representative french blue / gray camouflage |
+| F-105 Thunderchief | Representative three-tone tactical gray |
+| F-106 Delta Dart | Representative french blue / gray camouflage |
+| F-8 Crusader | Representative navy gull gray over white |
+| A-4 Skyhawk | Representative navy gull gray over white |
+| F-111 Aardvark | Representative classic gull gray / white, black and yellow tails |
+| YF-23 Black Widow II | Representative gray digital camouflage |
+| Boeing X-32 | Representative matte black stealth finish |
+| KAI FA-50 Golden Eagle | Representative three-tone tactical gray |
+| KAI KF-21 Boramae | Representative gray digital camouflage |
+| HAL Tejas | Representative french blue / gray camouflage |
+| JF-17 Thunder | Representative three-tone tactical gray |
+| Mirage III | Representative french blue / gray camouflage |
+| Mirage F1 | Representative tactical tan / green camouflage |
+| Super Etendard | Representative navy gull gray over white |
+| Saab 35 Draken | Representative french blue / gray camouflage |
+| Saab 37 Viggen | Representative swedish two-tone gray |
+| Hawker Hunter | Representative tactical tan / green camouflage |
+| SEPECAT Jaguar | Representative jasdf green / tan camouflage |
+| Su-17 Fitter | Representative natural metal / green intake cone |
+| Su-24 Fencer | Representative raf green / gray wraparound |
+| Su-25 Frogfoot | Representative marine gray / green camouflage |
+| Su-47 Berkut | Representative classic three-tone flanker blue |
+| MiG-15 | Representative natural metal / green intake cone |
+| MiG-17 | Representative natural metal / green intake cone |
+| MiG-19 | Representative natural metal / green intake cone |
+| MiG-23 Flogger | Representative raf green / gray wraparound |
+| MiG-25 Foxbat | Representative interceptor gray |
+| MiG-35 | Representative gray / green fulcrum camouflage |
+| XF-70 Aurora | Original future-concept finish |
+| XF-71 Specter | Original future-concept finish |
+| XF-72 Valkyrie | Original future-concept finish |
+| XF-73 Nightshade | Original future-concept finish |
+| XF-74 Phoenix | Original future-concept finish |
+| XF-75 Tempest | Original future-concept finish |
+| XF-76 Eclipse | Original future-concept finish |
+| XF-77 Nova | Original future-concept finish |
+| XF-78 Obsidian | Original future-concept finish |
+| XF-79 Starling | Original future-concept finish |
+| XF-80 Revenant | Original future-concept finish |
+| XF-81 Thunderbolt X | Original future-concept finish |
+| XF-82 Aether | Original future-concept finish |
+| XF-83 Sentinel | Original future-concept finish |
+| XF-84 Ghostwing | Original future-concept finish |
+| XF-85 Vortex | Original future-concept finish |
+| XF-86 Nighthalo | Original future-concept finish |
+| XF-87 Stratos | Original future-concept finish |
+| XF-88 Peregrine | Original future-concept finish |
+| XF-89 Nebula | Original future-concept finish |
+| XF-90 Silverfang | Original future-concept finish |
+| XF-91 Firecrest | Original future-concept finish |
+| XF-92 Voidrunner | Original future-concept finish |
+| XF-93 Zenith | Original future-concept finish |
 | A-10 Warthog | European One green / charcoal |
 | F-22 Raptor | Two-tone Raptor gray |
 | F-35 Lightning II | Dark gray with lighter panel edging |
@@ -194,15 +315,15 @@ Proportion and finish references include the [USAF F-15 fact sheet](https://www.
 
 ## Smooth flight handling
 
-All 44 aircraft use filtered pitch, yaw, and roll rates with responsiveness based on their arcade agility profiles. Inputs ramp in, reverse, and settle smoothly; bank follows the turn rate. Boost gently broadens turns, and throttle changes ramp up rather than jumping. Manual rolls still follow Q/E, and releasing pitch holds the established climb or descent.
+All 102 aircraft use filtered pitch, yaw, and roll rates with responsiveness based on their arcade agility profiles. Inputs ramp in, reverse, and settle smoothly; bank follows the turn rate. Boost gently broadens turns, and throttle changes ramp up rather than jumping. Manual rolls still follow Q/E, and releasing pitch holds the established climb or descent.
 
 Enemy aircraft bank into their existing attack and breakaway paths. Return-to-base autopilot levels the aircraft progressively. The chase camera follows the actual climb direction with a small bank tilt and a smoothed look-ahead point; pause freezes it. These changes improve the feel of the arcade model rather than simulating real aircraft aerodynamics.
 
-Run `node flight-handling.test.mjs` to check all 44 profiles at 30, 60, and 120 fps, input reversals, release settling, pitch limits, pause, and camera tracking.
+Run `node flight-handling.test.mjs` to check all 102 profiles at 30, 60, and 120 fps, input reversals, release settling, pitch limits, pause, and camera tracking.
 
 ## Fitted cockpit canopies
 
-All 44 aircraft have individual canopy dimensions. Each cockpit samples its own fuselage surface so the rim skirts meet the skin, with a proportionate glass arch raised another 20% on the jet fighters and thin window seals. Tandem aircraft have divided glazing and two seat silhouettes, the A-6 has a wider side-by-side cockpit, and the F-117 retains angular glazing. The windshield ends and underside are closed, and reflective tinted glass distinguishes the cockpit from its airframe.
+Crewed aircraft have individual canopy dimensions; the uncrewed X-43 uses a virtual flight deck. Each cockpit samples its own fuselage surface so the rim skirts meet the skin, with a proportionate glass arch raised another 20% on the jet fighters and thin window seals. Tandem aircraft have divided glazing and two seat silhouettes, the A-6 has a wider side-by-side cockpit, and the F-117 retains angular glazing. The windshield ends and underside are closed, and reflective tinted glass distinguishes the cockpit from its airframe.
 
 Run `node cockpit-fit.test.mjs` to check every aircraft for connected rim geometry, outward-facing rim normals, and canopy proportions. `node aircraft.test.mjs` and `node wing-animation.test.mjs` cover model geometry, draw-call limits, landing gear, and variable-sweep wings.
 
@@ -213,3 +334,30 @@ Four Japanese jets (F-1, F-2A, F-15J, F-4EJ Kai) and six additional Chinese jets
 Run `node special-aircraft.test.mjs` for propeller animation, pause, tailwheel layout, distinct warbird wings, B-2 proportions and loadout, and SR-71 engine checks.
 
 Additional visual references: [JASDF equipment](https://www.mod.go.jp/asdf/adc/syuyousoubihin/butaisyoukai-.html), [Mitsubishi F-1 specifications](https://www.milavia.net/aircraft/f-1/f-1_specs.htm), [Chinese aircraft identification](https://www.designation-systems.net/non-us/china.html), [BAE Spitfire heritage](https://www.baesystems.com/heritage/page/vickers-supermarine-spitfire), [Hurricane historical aircraft](https://www.canada.ca/en/air-force/services/aircraft/hawker-hurricane.html), [USAF B-2](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104482/b-2-spirit/), and [USAF Museum SR-71](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198054/AFmuseum/lockheed-sr-71a/). These inform original procedural models; no reference images or manufacturer assets are bundled.
+
+## Team Battle, cockpit view, and flares
+
+The hangar now contains 102 aircraft: 58 additions include 34 more real-aircraft interpretations and 24 explicitly fictional XF-series designs. Future concepts use varied angular, forward-swept, tailless, canard, and variable-sweep layouts, illuminated trim, and colored exhaust. New interpretations use approximate game proportions rather than engineering dimensions.
+
+| Mode | Friendly AI | Enemy aircraft | Enemy bases | Victory |
+| --- | --- | --- | --- | --- |
+| Solo Raid | 0 | 12 | 3 / 9 installations | Destroy all installations |
+| Team Battle | 8 | 24 | 6 / 18 installations | Destroy all installations and enemy jets |
+
+Choose a mode before starting a new sortie. Team Battle is single-player with AI wingmen, not online multiplayer. Wingmen attack enemy jets and installations, enemies can target wingmen, and shots cannot damage their own team. Cyan radar contacts identify your wingmen. AI aircraft use lightweight shared geometry to keep the larger battle affordable. Mission and squadron damage persist during a return to base.
+
+Press **1** to switch between the existing chase camera and a cockpit camera mounted at each aircraft's pilot position. The cockpit camera follows pitch, yaw, and roll, with canopy framing and live airspeed, altitude, attitude, and hull instruments. The exterior player model is hidden in cockpit view to prevent clipping. Both views work during takeoff, landing, and pause.
+
+Press **F** to release a six-decoy flare salvo. Only the player can deploy flares: AI aircraft cannot use them, and player decoys do not protect AI-targeted missiles. You have 12 salvos, a 1.8-second cooldown, and a full refill when landing at base. Nearby incoming missiles can be distracted toward the burning decoys; once a captured decoy expires, the missile coasts without reacquiring you. Keep turning or boosting—flares do not grant invulnerability.
+
+Run `node team-features.test.mjs` for all 102 cockpit cameras, flare cooldown/inventory/capture/expiry, mission objectives, faction collision filters, wingman movement, and flattened base pads. Run `node game-integration.test.mjs` for startup, keyboard controls, mission setup, wingman firing, flare diversion, pause, rearming, aircraft switching, and victory through the actual game controller with mocked rendering/DOM/audio adapters. That test does not replace a browser WebGL playtest.
+
+Additional historical aircraft references: [USAF Museum Cold War gallery](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Cold-War-Gallery/) and [RAF Museum aircraft collection update](https://www.rafmuseum.org.uk/news/aircraft-clean/). Fictional future concepts are original designs.
+
+## XB-70 Valkyrie and X-43A Hyper-X
+
+The XB-70 has a long white fuselage, canards, delta wing, six exhausts, twin fins, and independently hinged outer wingtips. The tips progressively fold downward toward 65 degrees at high game speeds, flatten for takeoff/landing, and freeze during pause. Its bomb-only payload is an arcade choice.
+
+The X-43A uses a dark wedge body, small fins, and bronze-colored belly scramjet surfaces. It has no physical cockpit canopy: pressing 1 opens a virtual remote flight deck. Its weapons, landing gear, repeatable runway takeoff, and flight performance are fictional adaptations for this game.
+
+References: [NASA XB-70 folding wingtips](https://www.nasa.gov/image-article/north-american-aviation-xb-70-valkyrie/), [USAF Museum XB-70](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195767/north-american-xb-70-valkyrie/), and [NASA X-43A](https://www.nasa.gov/reference/x-43a/). `node special-aircraft.test.mjs` covers XB-70 tip folding, pause/landing extension, and the uncrewed X-43 flight deck.

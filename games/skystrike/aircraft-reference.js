@@ -1,3 +1,4 @@
+import {expandReferences} from './aircraft-expansion.js?v=team102-20261212';
 // Representative dimensions/proportions and classic schemes, not a particular serial number.
 // span and length in metres; used to correct model planforms without altering arcade performance.
 export const REFERENCES={
@@ -43,9 +44,12 @@ export const REFERENCES={
  hurricane:{span:12.19,length:9.84,scheme:'RAF temperate land camouflage',colors:[0x937b51,0x42563d,0x937b51],under:0xb8c0a3,pattern:2,insignia:'raf'},
  b2:{span:52.12,length:20.9,scheme:'Dark charcoal stealth finish',colors:[0x353d44,0x353d44,0x353d44],under:0x2c3339,pattern:0,insignia:'us'},
  sr71:{span:16.94,length:32.73,scheme:'Blackbird iron-black finish',colors:[0x20272c,0x20272c,0x20272c],under:0x272d31,pattern:0,insignia:'us'},
+ xb70:{span:32,length:56.6,scheme:'Valkyrie white / dark engine pack',colors:[0xe7e7df,0xe7e7df,0xe7e7df],under:0xcfd1cb,pattern:0,insignia:'us'},
+ x43:{span:1.52,length:3.66,scheme:'Hyper-X charcoal / bronze belly',colors:[0x252c32,0x252c32,0x252c32],under:0x343b41,pattern:0,insignia:'us'},
  falcon:{scheme:'Original Falcon gray',colors:[0x73818a,0x586873,0x73818a],under:0x9aa8ad,pattern:2,insignia:'us'},
  wraith:{scheme:'Original Wraith charcoal',colors:[0x45525d,0x29343e,0x45525d],under:0x697782,pattern:2,insignia:'us'}
 };
+Object.assign(REFERENCES,expandReferences(REFERENCES));
 export function referenceShape(id,shape){
  const ref=REFERENCES[id],s={...shape,wing:[...shape.wing]};
  // Keep the authored nose/tail coordinates; correct the span-to-length relationship.

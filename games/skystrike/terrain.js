@@ -1,3 +1,4 @@
+import {BASE_LOCATIONS} from './mission.js?v=team102-20261212';
 // Original procedural coastline, in metres. Airport pads stay level for scripted landings.
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
@@ -11,6 +12,6 @@ export function terrainHeight(x,z){
  const ridges=(noise(x*.00055,z*.00055)*.58+noise(x*.0013,z*.0013)*.28+noise(x*.003,z*.003)*.14);
  let h=6+inland*(noise(x*.0009,z*.0009)*23+hills*(140+Math.pow(ridges,1.5)*1550));
  h=(-22)*(1-smooth(-180,100,coast))+h*smooth(-180,100,coast);
- for(const [bx,bz]of [[0,700],[-700,-1700],[900,-3700],[-1100,-6000]])h=6+(h-6)*smooth(450,850,Math.hypot(x-bx,z-bz));
+ for(const [bx,bz]of [[0,700],...BASE_LOCATIONS])h=6+(h-6)*smooth(450,850,Math.hypot(x-bx,z-bz));
  return h;
 }

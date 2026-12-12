@@ -1,0 +1,7 @@
+export const BASE_LOCATIONS=[[-700,-1700,'ALPHA'],[900,-3700,'BRAVO'],[-1100,-6000,'CHARLIE'],[1100,-8100,'DELTA'],[-1500,-9400,'ECHO'],[-2500,-4200,'FOXTROT']];
+export const MISSION_MODES=Object.freeze({solo:{name:'Solo Raid',bases:3,enemies:12,allies:0,missileLimit:6},team:{name:'Team Battle',bases:6,enemies:24,allies:8,missileLimit:10}});
+export function missionMode(id){return MISSION_MODES[id]||MISSION_MODES.solo}
+export function missionWon(mode,targets,enemies){return targets.length>0&&targets.every(t=>t.hp<=0)&&(mode!=='team'||enemies.every(e=>e.hp<=0))}
+export function selectOpponent(actor,candidates){let best=null,score=Infinity;for(const c of candidates){if(c.hp<=0||c.team===actor.team)continue;const distance=actor.mesh.position.distanceToSquared(c.mesh.position)*(c.player?.8:1);if(distance<score){best=c;score=distance}}return best}
+export function collisionTargets(team,player,allies,targets,enemies){return (team==='red'?[player,...allies]:[...targets,...enemies]).filter(t=>t.hp>0)}
+export function missionBrief(id){const m=missionMode(id);return `${m.name.toUpperCase()}: ${m.enemies} enemy jets defend ${m.bases} bases (${m.bases*3} installations). ${m.allies?`Your ${m.allies} AI wingmen attack enemy aircraft and installations. Destroy every installation and enemy jet to win.`:'Destroy all installations to win.'} Press 1 to switch views. Only your aircraft can use F for flares. Return to base to repair and rearm.`}

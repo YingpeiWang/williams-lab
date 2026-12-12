@@ -1,10 +1,11 @@
+import {expandAircraft} from './aircraft-expansion.js?v=team102-20261212';
 // Original stylized models. Dimensions, loadouts, and flight performance are arcade choices.
 // wing = [half span, root leading Z, tip leading Z, tip trailing Z, root trailing Z].
 const jet=(name,category,role,description,shape,performance)=>Object.freeze({name,category,role,description,shape:Object.freeze(shape),...performance});
 const fast={cruise:255,boost:440,agility:1.1,damageTaken:.9,gunDamage:15,gunInterval:.07,bombs:10,missiles:16,engine:'afterburner'};
 const light={...fast,cruise:235,boost:405,agility:1.3,damageTaken:1,bombs:8,missiles:12};
 const strike={...fast,cruise:195,boost:320,agility:.8,damageTaken:.7,gunDamage:18,bombs:20,missiles:8};
-export const EXTRA_AIRCRAFT=Object.freeze({
+const BASE_AIRCRAFT=Object.freeze({
  f14:jet('F-14 Tomcat','US jets','Fleet interceptor','Twin tails, widely spaced engines, tandem cockpit, and wings that sweep smoothly with airspeed.',{wing:[25,-3,2,6,8],width:4.4,nose:26,engines:2,engineSpacing:3.5,tails:2,tailHeight:10,cockpit:1.35,swing:true,color:0x909a9d}, {...fast,cruise:260,boost:455,agility:1.02,missiles:20}),
  f15:jet('F-15 Eagle','US jets','Heavy air superiority','Broad clipped wings, twin upright fins, and paired square intakes.',{wing:[23,-7,3,10,7],width:3.8,nose:25,engines:2,engineSpacing:2.6,tails:2,tailHeight:11,color:0x8395a5}, {...fast,boost:480,agility:1.07,missiles:22}),
  f16:jet('F-16 Fighting Falcon','US jets','Agile multirole','Bubble canopy, chin intake, single engine, and wingtip missiles.',{wing:[18,-4,5,8,7],width:2.4,nose:22,engines:1,tails:1,tailHeight:10,intake:'chin',tipMissiles:true,color:0x7c8990}, {...light,boost:430,agility:1.38}),
@@ -43,5 +44,9 @@ export const EXTRA_AIRCRAFT=Object.freeze({
  spitfire:jet('Supermarine Spitfire','WWII propeller fighters','Elliptical-wing fighter','Distinctive elliptical wings, a three-blade propeller, RAF camouflage, and wing guns. Guns and bombs only; arcade performance.',{propeller:true,engines:0,color:0x6b7250}, {cruise:145,boost:210,agility:1.55,damageTaken:.8,gunDamage:16,gunInterval:.055,bombs:8,missiles:0,engine:'piston'}),
  hurricane:jet('Hawker Hurricane','WWII propeller fighters','Rugged fighter-bomber','Broad tapered wings, fabric-style rear fuselage ribs, framed canopy, and a three-blade propeller. Guns and bombs only; arcade performance.',{propeller:true,engines:0,color:0x736746}, {cruise:135,boost:195,agility:1.35,damageTaken:.65,gunDamage:18,gunInterval:.06,bombs:12,missiles:0,engine:'piston'}),
  b2:jet('B-2 Spirit','US jets','Flying-wing stealth bomber','Broad tailless flying wing, recessed intakes, flat exhausts, and a large internal bomb load. Bombs only.',{special:true,engines:4,flatExhaust:true,color:0x343b42}, {cruise:185,boost:280,agility:.55,damageTaken:.45,gunDamage:0,gunInterval:.1,bombs:60,missiles:0,engine:'turbofan'}),
- sr71:jet('SR-71 Blackbird','US jets','High-speed reconnaissance','Long black chines, twin inlet spikes, and inward-canted fins. Fictional combat weapons are included for arcade play.',{special:true,engines:2,color:0x242a2e}, {cruise:340,boost:590,agility:.65,damageTaken:.8,gunDamage:12,gunInterval:.08,bombs:6,missiles:8,engine:'afterburner'})
+ sr71:jet('SR-71 Blackbird','US jets','High-speed reconnaissance','Long black chines, twin inlet spikes, and inward-canted fins. Fictional combat weapons are included for arcade play.',{special:true,engines:2,color:0x242a2e}, {cruise:340,boost:590,agility:.65,damageTaken:.8,gunDamage:12,gunInterval:.08,bombs:6,missiles:8,engine:'afterburner'}),
+ xb70:jet('XB-70 Valkyrie','Research & experimental','Supersonic bomber prototype','Long white fuselage, canards, six engines, twin fins, and wingtips that fold down during high-speed flight. Bomb-only arcade loadout.',{special:true,engines:6,color:0xe5e7e2}, {cruise:300,boost:560,agility:.62,damageTaken:.5,gunDamage:0,gunInterval:.1,bombs:54,missiles:0,engine:'afterburner'}),
+ x43:jet('X-43A Hyper-X','Research & experimental','Hypersonic research aircraft','Uncrewed dark wedge with a belly scramjet and small tail fins. Virtual flight-deck view; fictional weapons, landing gear, and runway operation for arcade play.',{special:true,engines:1,flatExhaust:true,color:0x242b31}, {cruise:390,boost:740,agility:.9,damageTaken:.8,gunDamage:14,gunInterval:.07,bombs:6,missiles:8,engine:'scramjet'})
 });
+
+export const EXTRA_AIRCRAFT=Object.freeze({...BASE_AIRCRAFT,...expandAircraft(BASE_AIRCRAFT)});

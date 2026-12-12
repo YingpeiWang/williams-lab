@@ -1,7 +1,8 @@
+import {expandCockpits} from './aircraft-expansion.js?v=team102-20261212';
 import * as T from './three.module.js';
 // Coordinates match each authored fuselage; these are visual game-model fits.
 // [front, rear, half-width, rise above skin, layout]
-export const COCKPITS=Object.freeze({
+const BASE_COCKPITS=Object.freeze({
  a10:[-17.8,-8,1.62,1.95,'single'],f22:[-16.8,-7.3,1.55,1.85,'bubble'],f35:[-16.2,-6.6,1.65,1.9,'bubble'],
  falcon:[-16,-7.4,1.5,1.85,'bubble'],wraith:[-16.4,-7.3,1.7,1.65,'single'],
  f14:[-20,-7.7,1.46,1.8,'tandem'],f15:[-17.8,-8.5,1.48,1.75,'single'],f16:[-15.6,-7.6,1.38,2,'bubble'],
@@ -16,8 +17,10 @@ export const COCKPITS=Object.freeze({
  j7:[-17,-9.6,1.1,1.5,'single'],j8:[-22,-13.1,1.27,1.7,'single'],j11:[-20.6,-11.2,1.5,1.85,'bubble'],j15:[-19.8,-10.8,1.53,1.85,'bubble'],j16:[-22,-9,1.56,1.85,'tandem'],jh7:[-22,-9.1,1.45,1.85,'tandem'],
  spitfire:[-8.6,-.8,1.22,1.65,'warbird'],hurricane:[-8,-.6,1.3,1.7,'warbird'],
  b2:[-14.5,-8.2,2.3,1.05,'bomber'],sr71:[-26,-12,1.15,1.5,'tandem'],
+ xb70:[-35.5,-25,2.05,1.25,'bomber'],x43:[-18,-10,1,1,'virtual'],
  j10:[-19,-10.1,1.4,1.85,'bubble'],j20:[-22.5,-12.4,1.63,1.65,'bubble']
 });
+export const COCKPITS=Object.freeze({...BASE_COCKPITS,...expandCockpits(BASE_COCKPITS)});
 function finish(source,name){const m=source.clone();m.name=name;m.onBeforeCompile=source.onBeforeCompile;m.customProgramCacheKey=source.customProgramCacheKey;return m}
 function geometry(positions,indices){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g}
 function add(parent,geo,mat){const m=new T.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
@@ -31,6 +34,7 @@ export function createCockpit(root,materials,glassSource,id){
  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),left=new T.Vector3(-1,0,0);
  function roof(x,z){ray.set(new T.Vector3(x,40,z),down);return ray.intersectObjects(skin,false)[0]?.point.y??1.3}
  function availableWidth(z){ray.set(new T.Vector3(40,0,z),left);return Math.max(.2,ray.intersectObjects(skin,false)[0]?.point.x??halfWidth)}
+ if(layout==='virtual'){const z=(front+rear)/2;root.userData.cockpit={id,layout,front,rear,halfWidth,rise,virtual:true,seams:[],roofSamples:[[0,roof(0,z),z]]};return null}
  const g=new T.Group();g.name=`cockpit-${id}`;root.add(g);
  const sill=finish(materials.skin,'cockpit-sill'),frame=finish(materials.dark,'cockpit-frame'),inside=new T.MeshStandardMaterial({name:'cockpit-interior',color:0x17222a,roughness:.9});
  const glass=glassSource.clone();glass.name=`canopy-glass-${id}`;glass.color.lerp(new T.Color(0x345866),.12);glass.metalness=.25;glass.roughness=.13;glass.envMapIntensity=1.35;glass.clearcoat=1;glass.transparent=true;glass.opacity=.9;glass.depthWrite=false;
