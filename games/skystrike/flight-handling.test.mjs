@@ -29,7 +29,7 @@ const camera=new T.PerspectiveCamera(65,16/9,1,24000),position=new T.Vector3(0,4
 for(let i=0;i<600;i++){position.addScaledVector(forward,4);updateFlightCamera(camera,{pos:position,forward,yaw:0,bank:.7,mode:'playing',dt:1/60});assert(camera.position.toArray().every(Number.isFinite));assert(camera.quaternion.toArray().every(Number.isFinite));assert(camera.up.y>.98,'Chase camera keeps a readable horizon')}
 assert(camera.position.distanceTo(position)<150,'Chase camera keeps up with the aircraft');
 const cameraBefore=[...camera.position.toArray(),...camera.quaternion.toArray()];updateFlightCamera(camera,{pos:new T.Vector3(5000,5000,5000),forward,yaw:1,dt:0});assert.deepEqual([...camera.position.toArray(),...camera.quaternion.toArray()],cameraBefore);
-console.log('All 30 aircraft: smooth inputs, reversal, release, pitch limits, pause, frame-rate consistency, boost turns, and chase-camera checks passed.');
+console.log('All 44 aircraft: smooth inputs, reversal, release, pitch limits, pause, frame-rate consistency, boost turns, and chase-camera checks passed.');
 const {resetEnemy,steerEnemy}=await import('./enemy-ai.js');
 let banked=false;
 for(let i=0;i<12;i++){

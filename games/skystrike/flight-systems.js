@@ -24,4 +24,14 @@ export function sampleFlight(sequence,elapsed){
  }
  return{position,yaw:Math.atan2(-tangent.x,-tangent.z),pitch:sequence.kind==='takeoff'?Math.max(0,Math.asin(tangent.y)):Math.asin(tangent.y)*.4,gear,label,done:t>=sequence.duration};
 }
-export function addLandingGear(jet){const g=new T.Group(),metal=new T.MeshStandardMaterial({color:0x8d9699,metalness:.65,roughness:.3}),rubber=new T.MeshStandardMaterial({color:0x15191b,roughness:.9});for(const [x,z]of [[0,-9],[-3.2,5],[3.2,5]]){const strut=new T.Mesh(new T.CylinderGeometry(.22,.28,3.6,8),metal);strut.position.set(x,-3.5,z);g.add(strut);const wheel=new T.Mesh(new T.CylinderGeometry(.95,.95,.65,14),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,-5.4,z);g.add(wheel)}jet.add(g);return g}
+export function addLandingGear(jet){
+ const g=new T.Group(),metal=new T.MeshStandardMaterial({color:0x8d9699,metalness:.65,roughness:.3}),rubber=new T.MeshStandardMaterial({color:0x15191b,roughness:.9});
+ const taildragger=!!jet.userData.taildragger;
+ const mounts=taildragger?[[-4.2,-4],[4.2,-4],[0,14.7]]:jet.userData.flyingWing?[[0,-10],[-7,4],[7,4]]:[[0,-9],[-3.2,5],[3.2,5]];
+ for(const [x,z]of mounts){
+  const tail=taildragger&&z>10,length=tail?2.4:3.6,radius=tail?.52:.95;
+  const strut=new T.Mesh(new T.CylinderGeometry(.22,.28,length,8),metal);strut.position.set(x,tail?-3.6:-3.5,z);g.add(strut);
+  const wheel=new T.Mesh(new T.CylinderGeometry(radius,radius,tail?.45:.65,14),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,tail?-5:-5.4,z);g.add(wheel);
+ }
+ g.userData.layout=taildragger?'taildragger':'tricycle';jet.add(g);return g;
+}

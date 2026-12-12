@@ -12,6 +12,10 @@ export const COCKPITS=Object.freeze({
  su57:[-18.9,-9.4,1.63,1.65,'bubble'],mig21:[-16.9,-9.5,1.12,1.45,'single'],mig29:[-16.7,-8.6,1.42,1.8,'bubble'],
  mig31:[-23.4,-9.4,1.48,1.65,'tandem'],rafale:[-16.8,-8.6,1.42,1.78,'bubble'],typhoon:[-18.5,-9.5,1.35,1.75,'bubble'],
  gripen:[-15.8,-8,1.22,1.7,'bubble'],mirage:[-18.7,-10,1.33,1.6,'single'],tornado:[-17.7,-6.7,1.55,1.7,'tandem'],
+ f1:[-19.2,-10.5,1.15,1.85,'single'],f2:[-16.4,-7.8,1.48,2.05,'bubble'],f15j:[-17.8,-8.5,1.5,1.8,'single'],f4ej:[-20.4,-7.5,1.42,1.75,'tandem'],
+ j7:[-17,-9.6,1.1,1.5,'single'],j8:[-22,-13.1,1.27,1.7,'single'],j11:[-20.6,-11.2,1.5,1.85,'bubble'],j15:[-19.8,-10.8,1.53,1.85,'bubble'],j16:[-22,-9,1.56,1.85,'tandem'],jh7:[-22,-9.1,1.45,1.85,'tandem'],
+ spitfire:[-8.6,-.8,1.22,1.65,'warbird'],hurricane:[-8,-.6,1.3,1.7,'warbird'],
+ b2:[-14.5,-8.2,2.3,1.05,'bomber'],sr71:[-26,-12,1.15,1.5,'tandem'],
  j10:[-19,-10.1,1.4,1.85,'bubble'],j20:[-22.5,-12.4,1.63,1.65,'bubble']
 });
 function finish(source,name){const m=source.clone();m.name=name;m.onBeforeCompile=source.onBeforeCompile;m.customProgramCacheKey=source.customProgramCacheKey;return m}
@@ -20,7 +24,8 @@ function add(parent,geo,mat){const m=new T.Mesh(geo,mat);m.castShadow=m.receiveS
 function tube(parent,points,material,radius=.055){return add(parent,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),Math.max(12,points.length*6),radius,6,false),material)}
 function box(parent,w,h,d,mat,x,y,z){const m=add(parent,new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return m}
 export function createCockpit(root,materials,glassSource,id){
- const [front,rear,halfWidth,rise,layout]=COCKPITS[id]||COCKPITS.falcon;
+ const [front,rear,halfWidth,baseRise,layout]=COCKPITS[id]||COCKPITS.falcon;
+ const rise=baseRise*(['warbird','bomber'].includes(layout)?1:1.2);
  // Sample only the existing fuselage, before any cockpit geometry is attached.
  root.updateWorldMatrix(true,true);const skin=[];root.traverse(o=>{if(o.isMesh)skin.push(o)});
  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),left=new T.Vector3(-1,0,0);
@@ -29,7 +34,7 @@ export function createCockpit(root,materials,glassSource,id){
  const g=new T.Group();g.name=`cockpit-${id}`;root.add(g);
  const sill=finish(materials.skin,'cockpit-sill'),frame=finish(materials.dark,'cockpit-frame'),inside=new T.MeshStandardMaterial({name:'cockpit-interior',color:0x17222a,roughness:.9});
  const glass=glassSource.clone();glass.name=`canopy-glass-${id}`;glass.color.lerp(new T.Color(0x345866),.12);glass.metalness=.25;glass.roughness=.13;glass.envMapIntensity=1.35;glass.clearcoat=1;glass.transparent=true;glass.opacity=.9;glass.depthWrite=false;
- const faceted=layout==='faceted';glass.flatShading=faceted;
+ const faceted=layout==='faceted'||layout==='bomber';glass.flatShading=faceted;
  const rings=faceted?[[0,.035,.035],[.23,.8,.65],[.48,1,1],[.76,.92,.8],[1,.035,.035]]:[[0,.025,.025],[.12,.5,.45],[.29,.88,.9],[.48,1,1],[.7,.92,.85],[.88,.52,.4],[1,.025,.025]];
  const rows=rings.map(([t,w,h])=>{const z=T.MathUtils.lerp(front,rear,t);return {t,z,w:Math.min(halfWidth*w,availableWidth(z)*.78),base:roof(0,z)-.12,h:rise*h}});
  const arcs=faceted?4:24,vertices=[],indices=[];
@@ -49,12 +54,12 @@ export function createCockpit(root,materials,glassSource,id){
   tube(g,rows.map(r=>[side*r.w,r.base+.025,r.z]),frame,.045);
  }
  function bow(index){const r=rows[index],points=[];for(let j=0;j<=arcs;j++){const a=j/arcs*Math.PI;points.push([Math.cos(a)*(r.w+.012),r.base+Math.sin(a)*(r.h+.018),r.z])}if(faceted){for(let j=0;j<points.length-1;j++)tube(g,[points[j],points[j+1]],frame,.05)}else tube(g,points,frame,.055)}
- bow(1);if(layout==='tandem')bow(3);if(layout==='single'||layout==='side-by-side')bow(rows.length-2);
- if(layout==='side-by-side'||faceted)tube(g,rows.slice(0,faceted?rows.length:3).map(r=>[0,r.base+r.h+.018,r.z]),frame,.05);
+ bow(1);if(layout==='tandem')bow(3);if(layout==='single'||['side-by-side','bomber'].includes(layout)||layout==='warbird')bow(rows.length-2);
+ if(['side-by-side','bomber'].includes(layout)||layout==='warbird'||faceted)tube(g,rows.slice(0,faceted?rows.length:3).map(r=>[0,r.base+r.h+.018,r.z]),frame,.05);
  // A tapered floor follows the fuselage instead of protruding through the windshield.
  const floor=[],floorIndex=[];for(const r of rows){floor.push(-r.w*.84,roof(0,r.z)+.025,r.z,r.w*.84,roof(0,r.z)+.025,r.z)}
  for(let i=0;i<rows.length-1;i++){const a=i*2;floorIndex.push(a,a+2,a+1,a+1,a+2,a+3)}add(g,geometry(floor,floorIndex),inside);
- const seatLocations=layout==='tandem'?[[0,.37],[0,.67]]:layout==='side-by-side'?[[-halfWidth*.35,.52],[halfWidth*.35,.52]]:[[0,.51]];
+ const seatLocations=layout==='tandem'?[[0,.37],[0,.67]]:['side-by-side','bomber'].includes(layout)?[[-halfWidth*.35,.52],[halfWidth*.35,.52]]:[[0,.51]];
  for(const [x,t]of seatLocations){const z=T.MathUtils.lerp(front,rear,t),y=roof(0,z);box(g,.65,rise*.34,.85,inside,x,y+rise*.2,z);box(g,.5,rise*.14,.35,frame,x,y+rise*.43,z+.15)}
  root.userData.cockpit={id,layout,front,rear,halfWidth,rise,seams,roofSamples:rows.map(r=>[0,roof(0,r.z),r.z])};
  return g;

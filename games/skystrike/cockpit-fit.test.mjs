@@ -9,7 +9,7 @@ for(const id of Object.keys(AIRCRAFT)){
  const body=[],sills=[],glass=[];
  jet.traverse(o=>{if(!o.isMesh)return;const name=o.material.name;if(name==='cockpit-sill')sills.push(o);else if(name.startsWith('canopy-glass-'))glass.push(o);else if(!name.startsWith('cockpit-'))body.push(o)});
  const {seams,front,rear,rise}=jet.userData.cockpit;
- assert.equal(seams.length,id==='f117'?10:14);
+ assert.equal(seams.length,['f117','b2'].includes(id)?10:14);
  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
  for(const seam of seams){
   const [x,y,z]=seam;ray.set(new T.Vector3(x,40,z),down);const hit=ray.intersectObjects(body,false)[0];
@@ -26,4 +26,4 @@ for(const id of Object.keys(AIRCRAFT)){
  ray.set(new T.Vector3(peak.x,40,peak.z),down);const roof=ray.intersectObjects(body,false)[0];assert(roof);
  assert(peak.y-roof.point.y>.7&&peak.y-roof.point.y<=rise+.1,`${id} canopy rises visibly without being oversized`);
 }
-console.log('All 30 cockpit fits passed: connected rims, outward normals, model-specific dimensions, and canopy height.');
+console.log('All 44 cockpit fits passed: connected rims, outward normals, model-specific dimensions, and canopy height.');
