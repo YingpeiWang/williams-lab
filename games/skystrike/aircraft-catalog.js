@@ -1,4 +1,4 @@
-import {expandAircraft} from './aircraft-expansion.js?v=team102-20261212';
+import {expandAircraft} from './aircraft-expansion.js?v=realism-20261212';
 // Original stylized models. Dimensions, loadouts, and flight performance are arcade choices.
 // wing = [half span, root leading Z, tip leading Z, tip trailing Z, root trailing Z].
 const jet=(name,category,role,description,shape,performance)=>Object.freeze({name,category,role,description,shape:Object.freeze(shape),...performance});

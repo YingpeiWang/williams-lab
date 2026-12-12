@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
-import {createCockpit} from './cockpits.js?v=team102-20261212';
-import {REFERENCES} from './aircraft-reference.js?v=team102-20261212';
-import {applyLivery} from './aircraft-finishes.js?v=team102-20261212';
+import {createCockpit} from './cockpits.js?v=realism-20261212';
+import {REFERENCES} from './aircraft-reference.js?v=realism-20261212';
+import {applyLivery} from './aircraft-finishes.js?v=realism-20261212';
 
 // Dedicated meshes for piston fighters, the flying wing, and the Blackbird.
 // All dimensions and weapons are scaled for this arcade world.

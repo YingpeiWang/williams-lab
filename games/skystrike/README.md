@@ -361,3 +361,13 @@ The XB-70 has a long white fuselage, canards, delta wing, six exhausts, twin fin
 The X-43A uses a dark wedge body, small fins, and bronze-colored belly scramjet surfaces. It has no physical cockpit canopy: pressing 1 opens a virtual remote flight deck. Its weapons, landing gear, repeatable runway takeoff, and flight performance are fictional adaptations for this game.
 
 References: [NASA XB-70 folding wingtips](https://www.nasa.gov/image-article/north-american-aviation-xb-70-valkyrie/), [USAF Museum XB-70](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195767/north-american-xb-70-valkyrie/), and [NASA X-43A](https://www.nasa.gov/reference/x-43a/). `node special-aircraft.test.mjs` covers XB-70 tip folding, pause/landing extension, and the uncrewed X-43 flight deck.
+
+## Refined aircraft surfaces
+
+Rounded fuselages now use smooth, shape-preserving cross sections. Main fighter wings and the A-10 wings have curved airfoil sections with thin edges. Catalog jet intakes have modeled lips and recessed ducts; nose-intake aircraft have an open front instead of a pointed nose behind a floating ring. The MiG-15/17/19 family includes a nose-inlet divider.
+
+Canopy arches have smoother longitudinal profiles, clearer reflective glazing, and small pilot helmet silhouettes. Aircraft paint adds subtle panel joints and fasteners that fade at distance. Supported tail surfaces carry small original game serial stencils. Cruise exhaust is restrained; boost produces a stronger plume. Existing swing-wing and XB-70 tip-fold animations remain functional.
+
+Nearby team aircraft use detailed F-15/F-18 and MiG-29/Su-27 models. Beyond 850 game units, they switch to lightweight shared models with hysteresis to avoid rapid toggling. The aircraft are still original stylized interpretations, not exact replicas.
+
+Run `node realism.test.mjs` for shape-preserving smoothing, airfoil normals and thickness, recessed inlet depth, tail stencil support, cruise/boost exhaust, paint shader composition, and nearby/distant aircraft detail switching. Related reference: [NASA wing geometry](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/wing-geometry/).

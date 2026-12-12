@@ -1,4 +1,4 @@
-import {BASE_LOCATIONS} from './mission.js?v=team102-20261212';
+import {BASE_LOCATIONS} from './mission.js?v=realism-20261212';
 // Original procedural coastline, in metres. Airport pads stay level for scripted landings.
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};

@@ -10,7 +10,7 @@ for(const id of Object.keys(AIRCRAFT)){
  jet.traverse(o=>{if(!o.isMesh)return;const name=o.material.name;if(name==='cockpit-sill')sills.push(o);else if(name.startsWith('canopy-glass-'))glass.push(o);else if(!name.startsWith('cockpit-'))body.push(o)});
  if(jet.userData.uncrewed){assert(jet.userData.cockpit.virtual);assert.equal(glass.length,0);continue}
  const {seams,front,rear,rise}=jet.userData.cockpit;
- assert.equal(seams.length,['faceted','bomber'].includes(jet.userData.cockpit.layout)?10:14);
+ assert.equal(seams.length,['faceted','bomber'].includes(jet.userData.cockpit.layout)?10:38);
  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
  for(const seam of seams){
   const [x,y,z]=seam;ray.set(new T.Vector3(x,40,z),down);const hit=ray.intersectObjects(body,false)[0];

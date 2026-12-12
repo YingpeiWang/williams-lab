@@ -1,4 +1,5 @@
-import {expandCockpits} from './aircraft-expansion.js?v=team102-20261212';
+import {smoothSections} from './airframe-surfaces.js?v=realism-20261212';
+import {expandCockpits} from './aircraft-expansion.js?v=realism-20261212';
 import * as T from './three.module.js';
 // Coordinates match each authored fuselage; these are visual game-model fits.
 // [front, rear, half-width, rise above skin, layout]
@@ -37,10 +38,10 @@ export function createCockpit(root,materials,glassSource,id){
  if(layout==='virtual'){const z=(front+rear)/2;root.userData.cockpit={id,layout,front,rear,halfWidth,rise,virtual:true,seams:[],roofSamples:[[0,roof(0,z),z]]};return null}
  const g=new T.Group();g.name=`cockpit-${id}`;root.add(g);
  const sill=finish(materials.skin,'cockpit-sill'),frame=finish(materials.dark,'cockpit-frame'),inside=new T.MeshStandardMaterial({name:'cockpit-interior',color:0x17222a,roughness:.9});
- const glass=glassSource.clone();glass.name=`canopy-glass-${id}`;glass.color.lerp(new T.Color(0x345866),.12);glass.metalness=.25;glass.roughness=.13;glass.envMapIntensity=1.35;glass.clearcoat=1;glass.transparent=true;glass.opacity=.9;glass.depthWrite=false;
+ const glass=glassSource.clone();glass.name=`canopy-glass-${id}`;glass.color.lerp(new T.Color(0x345866),.12);glass.metalness=.12;glass.roughness=.085;glass.ior=1.5;glass.clearcoatRoughness=.04;glass.envMapIntensity=1.35;glass.clearcoat=1;glass.transparent=true;glass.opacity=.78;glass.depthWrite=false;
  const faceted=layout==='faceted'||layout==='bomber';glass.flatShading=faceted;
  const rings=faceted?[[0,.035,.035],[.23,.8,.65],[.48,1,1],[.76,.92,.8],[1,.035,.035]]:[[0,.025,.025],[.12,.5,.45],[.29,.88,.9],[.48,1,1],[.7,.92,.85],[.88,.52,.4],[1,.025,.025]];
- const rows=rings.map(([t,w,h])=>{const z=T.MathUtils.lerp(front,rear,t);return {t,z,w:Math.min(halfWidth*w,availableWidth(z)*.78),base:roof(0,z)-.12,h:rise*h}});
+ const rows=(faceted?rings:smoothSections(rings,3)).map(([t,w,h])=>{const z=T.MathUtils.lerp(front,rear,t);return {t,z,w:Math.min(halfWidth*w,availableWidth(z)*.78),base:roof(0,z)-.12,h:rise*h}});
  const arcs=faceted?4:24,vertices=[],indices=[];
  for(const r of rows)for(let j=0;j<=arcs;j++){const a=j/arcs*Math.PI;vertices.push(Math.cos(a)*r.w,r.base+Math.sin(a)*r.h,r.z)}
  for(let i=0;i<rows.length-1;i++)for(let j=0;j<arcs;j++){const k=i*(arcs+1)+j,n=k+arcs+1;indices.push(k,k+1,n,k+1,n+1,n)}
@@ -58,13 +59,15 @@ export function createCockpit(root,materials,glassSource,id){
   tube(g,rows.map(r=>[side*r.w,r.base+.025,r.z]),frame,.045);
  }
  function bow(index){const r=rows[index],points=[];for(let j=0;j<=arcs;j++){const a=j/arcs*Math.PI;points.push([Math.cos(a)*(r.w+.012),r.base+Math.sin(a)*(r.h+.018),r.z])}if(faceted){for(let j=0;j<points.length-1;j++)tube(g,[points[j],points[j+1]],frame,.05)}else tube(g,points,frame,.055)}
- bow(1);if(layout==='tandem')bow(3);if(layout==='single'||['side-by-side','bomber'].includes(layout)||layout==='warbird')bow(rows.length-2);
- if(['side-by-side','bomber'].includes(layout)||layout==='warbird'||faceted)tube(g,rows.slice(0,faceted?rows.length:3).map(r=>[0,r.base+r.h+.018,r.z]),frame,.05);
+ const at=t=>rows.findIndex(r=>Math.abs(r.t-t)<.0001);
+ bow(at(faceted?.23:.12));if(layout==='tandem')bow(at(.48));if(layout==='single'||['side-by-side','bomber'].includes(layout)||layout==='warbird')bow(at(faceted?.76:.88));
+ if(['side-by-side','bomber'].includes(layout)||layout==='warbird'||faceted)tube(g,rows.filter(r=>faceted||r.t<=.29).map(r=>[0,r.base+r.h+.018,r.z]),frame,.05);
  // A tapered floor follows the fuselage instead of protruding through the windshield.
  const floor=[],floorIndex=[];for(const r of rows){floor.push(-r.w*.84,roof(0,r.z)+.025,r.z,r.w*.84,roof(0,r.z)+.025,r.z)}
  for(let i=0;i<rows.length-1;i++){const a=i*2;floorIndex.push(a,a+2,a+1,a+1,a+2,a+3)}add(g,geometry(floor,floorIndex),inside);
  const seatLocations=layout==='tandem'?[[0,.37],[0,.67]]:['side-by-side','bomber'].includes(layout)?[[-halfWidth*.35,.52],[halfWidth*.35,.52]]:[[0,.51]];
- for(const [x,t]of seatLocations){const z=T.MathUtils.lerp(front,rear,t),y=roof(0,z);box(g,.65,rise*.34,.85,inside,x,y+rise*.2,z);box(g,.5,rise*.14,.35,frame,x,y+rise*.43,z+.15)}
+ const helmet=new T.MeshStandardMaterial({name:'cockpit-helmet',color:0x8d9c97,roughness:.72});
+ for(const [x,t]of seatLocations){const z=T.MathUtils.lerp(front,rear,t),y=roof(0,z);box(g,.65,rise*.34,.85,inside,x,y+rise*.2,z);box(g,.5,rise*.14,.35,frame,x,y+rise*.43,z+.15);const head=add(g,new T.SphereGeometry(Math.min(.28,rise*.18),12,8),helmet);head.position.set(x,y+rise*.6,z-.1)}
  root.userData.cockpit={id,layout,front,rear,halfWidth,rise,seams,roofSamples:rows.map(r=>[0,roof(0,r.z),r.z])};
  return g;
 }

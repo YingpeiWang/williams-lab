@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {updateFlightCamera} from './flight-handling.js?v=team102-20261212';
+import {updateFlightCamera} from './flight-handling.js?v=realism-20261212';
 export function toggleView(view){return view==='cockpit'?'chase':'cockpit'}
 export function cockpitEye(aircraft){const c=aircraft.userData.cockpit;if(!c)return new T.Vector3(0,3,-10);const t=.38,z=T.MathUtils.lerp(c.front,c.rear,t),skin=c.roofSamples.reduce((best,p)=>Math.abs(p[2]-z)<Math.abs(best[2]-z)?p:best,c.roofSamples[0]);return new T.Vector3(0,skin[1]+c.rise*.6,z)}
 export function updateViewCamera(camera,view,aircraft,args,switched=false){

@@ -1,3 +1,4 @@
+import {createJet,updateJetVisuals} from './aircraft.js?v=realism-20261212';
 import * as T from './three.module.js';
 const nose=new T.Vector3(0,0,-1),axis=new T.Vector3(0,1,0);
 // Shared lightweight AI geometry keeps the larger battle affordable.
@@ -12,7 +13,14 @@ for(const g of parts){positions.set(g.attributes.position.array,offset);normals.
 const body=new T.BufferGeometry();body.setAttribute('position',new T.BufferAttribute(positions,3));body.setAttribute('normal',new T.BufferAttribute(normals,3));
 const materials={blue:new T.MeshStandardMaterial({color:0x688eaa,roughness:.65,metalness:.3,side:T.DoubleSide}),red:new T.MeshStandardMaterial({color:0x786e65,roughness:.65,metalness:.3,side:T.DoubleSide})};
 const canopy=new T.SphereGeometry(1,10,6).scale(1.3,1.7,4),glass=new T.MeshStandardMaterial({color:0x264c61,metalness:.5,roughness:.18});
-export function createSquadronJet(team,index=0){const g=new T.Group(),m=new T.Mesh(body,materials[team]);m.castShadow=true;g.add(m);const c=new T.Mesh(canopy,glass);c.position.set(0,1.5,-9);g.add(c);const band=new T.Mesh(new T.BoxGeometry(22,.12,.65),new T.MeshBasicMaterial({color:team==='blue'?0x7be9ff:0xd68c6c}));band.position.set(0,.2,7);g.add(band);g.scale.setScalar(1+(index%3)*.035);return g}
+function lowDetailJet(team,index=0){const g=new T.Group(),m=new T.Mesh(body,materials[team]);m.castShadow=true;g.add(m);const c=new T.Mesh(canopy,glass);c.position.set(0,1.5,-9);g.add(c);const band=new T.Mesh(new T.BoxGeometry(22,.12,.65),new T.MeshBasicMaterial({color:team==='blue'?0x7be9ff:0xd68c6c}));band.position.set(0,.2,7);g.add(band);g.scale.setScalar(1+(index%3)*.035);return g}
+const detailedTemplates=new Map();
+export function createSquadronJet(team,index=0){
+ const key=team+(index%2),variant=team==='blue'?(index%2?'f18':'f15'):(index%2?'su27':'mig29');
+ if(!detailedTemplates.has(key)){const model=createJet(variant,team==='red');updateJetVisuals(model,0,false);model.traverse(o=>{o.userData={}});detailedTemplates.set(key,model)}
+ const lod=new T.LOD(),detail=detailedTemplates.get(key).clone(true),distant=lowDetailJet(team,index);
+ lod.addLevel(detail,0);lod.addLevel(distant,850,.12);lod.userData.variant=variant;return lod;
+}
 export function resetWingman(a,index){a.mesh.position.set((index%2?1:-1)*(140+Math.floor(index/2)*100),300+(index%3)*55,350+Math.floor(index/2)*120);a.direction=new T.Vector3(0,0,-1);a.bank=0;a.gunTimer=1+index*.15;a.missileTimer=3+index*.3;a.target=null;a.phase=0;a.breakTime=0}
 export function chooseWingmanTarget(a,enemies,targets,index){const strike=index%3===0,list=(strike?targets:enemies).filter(t=>t.hp>0),fallback=(strike?enemies:targets).filter(t=>t.hp>0);const choices=list.length?list:fallback;if(!choices.length)return null;const sorted=choices.slice().sort((x,y)=>a.mesh.position.distanceToSquared(x.mesh.position)-a.mesh.position.distanceToSquared(y.mesh.position));return sorted[index%Math.min(3,sorted.length)]}
 export function steerWingman(a,player,dt,index){

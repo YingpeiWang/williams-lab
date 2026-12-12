@@ -1,4 +1,4 @@
-import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=team102-20261212';
+import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=realism-20261212';
 // Arcade balancing values, not real-world aircraft performance specifications.
 export const AIRCRAFT = Object.freeze({
  ...EXTRA_AIRCRAFT,

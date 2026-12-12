@@ -1,10 +1,12 @@
-import {createSpecialAircraft} from './aircraft-special.js?v=team102-20261212';
+import {smoothSections,airfoilGeometry,recessedIntake} from './airframe-surfaces.js?v=realism-20261212';
+import {addAirframeMarkings} from './aircraft-markings.js?v=realism-20261212';
+import {createSpecialAircraft} from './aircraft-special.js?v=realism-20261212';
 import * as T from './three.module.js';
-import {createCockpit} from './cockpits.js?v=team102-20261212';
-import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=team102-20261212';
-import {REFERENCES,referenceShape} from './aircraft-reference.js?v=team102-20261212';
-import {applyLivery} from './aircraft-finishes.js?v=team102-20261212';
-import {updateWingMotion} from './wing-animation.js?v=team102-20261212';
+import {createCockpit} from './cockpits.js?v=realism-20261212';
+import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=realism-20261212';
+import {REFERENCES,referenceShape} from './aircraft-reference.js?v=realism-20261212';
+import {applyLivery} from './aircraft-finishes.js?v=realism-20261212';
+import {updateWingMotion} from './wing-animation.js?v=realism-20261212';
 
 // Aircraft are authored nose-forward along -Z. All dimensions are game-world units.
 const palettes = {
@@ -37,11 +39,12 @@ function panel(parent,points,thickness,material){
   for(let i=0;i<n;i++){let j=(i+1)%n;indices.push(i,j,n+j,i,n+j,n+i)}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();return mesh(parent,geo,material);
 }
-function hull(parent,rings,material,segments=24){
+function hull(parent,rings,material,segments=24,openFront=false){
+  if(segments>=12)rings=smoothSections(rings,4);
   const verts=[],indices=[];
   for(const [z,rx,ry,cy=0]of rings)for(let j=0;j<segments;j++){const a=j/segments*Math.PI*2;verts.push(Math.cos(a)*rx,cy+Math.sin(a)*ry,z)}
   for(let i=0;i<rings.length-1;i++)for(let j=0;j<segments;j++){let k=i*segments+j,l=i*segments+(j+1)%segments;indices.push(k,l,k+segments,l,l+segments,k+segments)}
-  for(let j=1;j<segments-1;j++){indices.push(0,j+1,j);let k=(rings.length-1)*segments;indices.push(k,k+j,k+j+1)}
+  for(let j=1;j<segments-1;j++){if(!openFront)indices.push(0,j+1,j);let k=(rings.length-1)*segments;indices.push(k,k+j,k+j+1)}
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();return mesh(parent,geo,material);
 }
 function missile(parent,x,y,z,scale=1){
@@ -54,14 +57,14 @@ function missile(parent,x,y,z,scale=1){
 function engine(parent,x,y,z,radius,glows){
   tube(parent,radius*.95,radius*1.14,2.6,shared.nozzle,x,y,z,24);
   const rim=mesh(parent,new T.TorusGeometry(radius*.97,.11,6,24),shared.nozzleRim,x,y,z+1.35);
-  mesh(parent,new T.CircleGeometry(radius*.86,24),shared.black,x,y,z+1.37);
+  mesh(parent,new T.CircleGeometry(radius*.86,24),shared.black,x,y,z+.65);
   // Petal seams and overlapping nozzle plates make the exhaust readable from behind.
   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;stroke(parent,[[x+Math.cos(a)*radius*1.1,y+Math.sin(a)*radius*1.1,z-1.05],[x+Math.cos(a)*radius*.95,y+Math.sin(a)*radius*.95,z+1.28]],shared.nozzleRim,.035)}
   const coreMaterial=new T.MeshBasicMaterial({color:0xafd9ff,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending});
   const haloMaterial=new T.MeshBasicMaterial({color:0x598bff,transparent:true,opacity:.25,depthWrite:false,blending:T.AdditiveBlending});
   const core=tube(parent,.08,radius*.66,5.5,coreMaterial,x,y,z+3.6,16);
   const halo=tube(parent,.04,radius*.9,8,haloMaterial,x,y,z+4.8,16);
-  const disk=mesh(parent,new T.CircleGeometry(radius*.75,24),coreMaterial,x,y,z+1.4);
+  const disk=mesh(parent,new T.CircleGeometry(radius*.75,24),coreMaterial.clone(),x,y,z+1.4);
   glows.push({core,halo,disk,origin:z,phase:glows.length*1.6});
 }
 function oldWingMarking(parent,x,y,z,material){
@@ -97,18 +100,24 @@ function batchStaticDetails(group,exhaust){
   }
 }
 function finishPaint(material){
-  material.envMapIntensity=.8;
+  material.envMapIntensity=.9;
   material.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 paintPosition;\n'+shader.vertexShader;
-    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npaintPosition=position;');
-    shader.fragmentShader='varying vec3 paintPosition;\n'+shader.fragmentShader;
+    shader.vertexShader='varying vec3 paintPosition;varying vec3 paintNormal;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npaintPosition=position;paintNormal=normal;');
+    shader.fragmentShader='varying vec3 paintPosition;varying vec3 paintNormal;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      float grain=fract(sin(dot(floor(paintPosition*38.0),vec3(12.9898,78.233,37.719)))*43758.5453);
-      float panels=sin(paintPosition.z*1.8+paintPosition.x*.5)*sin(paintPosition.x*2.4);
-      diffuseColor.rgb*=.97+grain*.045+panels*.025;
+      vec3 ap=paintPosition;
+      vec2 uv=mix(ap.zy*vec2(.17,.27),ap.zx*vec2(.17,.22),step(.65,abs(normalize(paintNormal).y)));
+      vec2 edge=min(fract(uv),1.0-fract(uv));
+      vec2 aa=max(fwidth(uv),vec2(.0015));
+      float seam=1.0-min(smoothstep(.003,.003+aa.x,edge.x),smoothstep(.003,.003+aa.y,edge.y));
+      float grain=fract(sin(dot(floor(ap*25.0),vec3(12.9898,78.233,37.719)))*43758.5453);
+      float closeDetail=1.0-smoothstep(.03,.22,length(fwidth(ap)));
+      float fastener=(1.0-smoothstep(.07,.13,abs(fract(ap.z*1.6)-.5)))*(1.0-smoothstep(.018,.035,edge.y));
+      diffuseColor.rgb*=(.986+grain*.023)*(1.0-seam*.10-fastener*.08*closeDetail);
     `);
   };
-  material.customProgramCacheKey=()=> 'aircraft-weathered-paint-v1';
+  material.customProgramCacheKey=()=> 'aircraft-weathered-paint-v2';
   return material;
 }
 function modelMaterials(variant,enemy){
@@ -145,7 +154,7 @@ function rectangularEngine(parent,x,z,glows,m){
   const haloMaterial=new T.MeshBasicMaterial({color:0x789fff,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending});
   const core=mesh(parent,new T.ConeGeometry(1,5,4),coreMaterial,x,0,z+4.5);core.rotation.x=Math.PI/2;core.rotation.y=Math.PI/4;core.scale.set(1.7,1,.6);
   const halo=mesh(parent,new T.ConeGeometry(1,7.4,4),haloMaterial,x,0,z+5.7);halo.rotation.x=Math.PI/2;halo.rotation.y=Math.PI/4;halo.scale.set(2.3,1,.9);
-  const disk=cuboid(parent,3.65,1.18,.03,coreMaterial,x,0,z+2.08);
+  const disk=cuboid(parent,3.65,1.18,.03,coreMaterial.clone(),x,0,z+2.08);
   glows.push({core,halo,disk,origin:z+.7,phase:glows.length*1.6});
 }
 function createA10(enemy){
@@ -156,7 +165,7 @@ function createA10(enemy){
   for(const side of [-1,1]){
     const sx=x=>side*x;
     // The Warthog's broad, almost unswept wing is its defining planform.
-    panel(g,[[sx(2.5),-.55,-2.8],[sx(23),-.55,-1.5],[sx(24),-.55,.5],[sx(23.4),-.55,6.1],[sx(3),-.55,6.7]],[0,.75,0],m.skin);
+    mesh(g,airfoilGeometry([[sx(2.5),-.55,-2.8,6.7,.75],[sx(12),-.55,-2.3,6.45,.6],[sx(22),-.55,-1.7,6.2,.35],[sx(23.4),-.55,-.7,5.8,.2],[sx(24),-.55,.5,3.5,.08]]),m.skin);
     panel(g,[[sx(4),-.1,4.7],[sx(22.4),-.1,4.3],[sx(22.1),-.1,6],[sx(4),-.1,6.4]],[0,.18,0],m.light);
     stroke(g,[[sx(3.4),-.12,-1.8],[sx(22.3),-.12,-.7]],m.dark,.055);
     stroke(g,[[sx(4),.02,4.5],[sx(22.3),.02,4.2]],m.dark,.05);
@@ -188,7 +197,7 @@ function createStealthFighter(variant,enemy){
     const sx=x=>side*x,tip=raptor?22.5:18.5;
     // Faceted chine and clipped trapezoidal wing blend into the engine shoulders.
     panel(g,[[sx(1.8),.45,-15.4],[sx(4.3),.45,-10],[sx(8),.45,-1],[sx(4.8),.45,7]],[0,.55,0],m.skin);
-    panel(g,[[sx(4),.1,-7.8],[sx(tip),.1,5.8],[sx(tip-3.2),.1,11],[sx(4.8),.1,6.3]],[0,.48,0],m.skin);
+    mesh(g,airfoilGeometry([[sx(4),.1,-7.8,6.3,.48],[sx((tip+4)/2),.1,-1,8.6,.36],[sx(tip-3.2),.1,3.4,11,.22],[sx(tip),.1,5.8,5.94,.06]]),m.skin);
     panel(g,[[sx(7),.4,5],[sx(tip-1.6),.4,7.7],[sx(tip-3.3),.4,10.7],[sx(7),.4,7]],[0,.12,0],m.light);
     stroke(g,[[sx(4.5),.4,-6.5],[sx(tip-1),.4,5.8]],m.dark,.035);
     stroke(g,[[sx(6.8),.48,4.9],[sx(tip-1.8),.48,7.6]],m.dark,.035);
@@ -233,14 +242,14 @@ function createCatalogJet(variant,enemy){
  finishPaint(m.skin);finishPaint(m.light);if(!enemy){applyLivery(m.skin,variant);applyLivery(m.light,variant)}
  m.tail=REFERENCES[variant].tail?new T.MeshStandardMaterial({color:REFERENCES[variant].tail,roughness:.8}):m.skin;
  const w=s.width,n=s.nose,spacing=s.engineSpacing||0,radius=s.engineRadius||(s.engines===2?1.5:1.8);
- hull(g,[[-n,s.blunt?.55:.035,s.blunt?.45:.035],[-n+4,w*.45,1],[-14,w*.7,1.7],[-8,w*.9,2.1],[-1,w,2.25],[8,w,2.0],[15,w*.8,1.6],[18,w*.65,1.4]],m.skin,s.faceted?4:24);
+ hull(g,[[-n,s.intake==='nose'?1.68:s.blunt?.55:.035,s.intake==='nose'?1.68:s.blunt?.45:.035],[-n+4,s.intake==='nose'?Math.max(1.8,w*.6):w*.45,s.intake==='nose'?1.8:1],[-14,w*.7,1.7],[-8,w*.9,2.1],[-1,w,2.25],[8,w,2.0],[15,w*.8,1.6],[18,w*.65,1.4]],m.skin,s.faceted?4:32,s.intake==='nose');
  if(s.intake!=='nose')hull(g,[[-n-.04,.03,.03],[-n+3,w*.34,.75],[-n+6,w*.58,1.3]],m.dark,s.faceted?4:24);
  createCockpit(g,m,shared.glass,variant);
  const swingWings=[];
  for(const side of [-1,1]){
   const sx=x=>side*x,[span,rootZ,tipZ,tipBack,rootBack]=s.wing,root=s.pivot||w*.75,tipY=s.dihedral||0;
   const wing=new T.Group();wing.position.set(sx(root),s.harrier?1.5:(s.wingHeight||0),rootZ);g.add(wing);
-  panel(wing,[[0,0,0],[sx(span-root),tipY,tipZ-rootZ],[sx(span-root-.5),tipY,tipBack-rootZ],[0,0,rootBack-rootZ]],[0,.38,0],m.skin);
+  const stations=[0,.25,.6,.85,1].map(t=>[sx((span-root)*t),tipY*(s.dihedral>1?Math.max(0,(t-.6)/.4):t),T.MathUtils.lerp(0,tipZ-rootZ,t),T.MathUtils.lerp(rootBack-rootZ,tipBack-rootZ,t),T.MathUtils.lerp(.48,.16,t)]);mesh(wing,airfoilGeometry(stations),m.skin);
   const mid=span*.55;stroke(wing,[[sx(mid-root),.24,(rootBack-rootZ)*.72],[sx(span-root-1),tipY+.24,tipBack-rootZ-1]],m.dark,.045);
   panel(wing,[[sx(mid-root),.27,(rootBack-rootZ)*.72],[sx(span-root-1),tipY+.27,tipBack-rootZ-1],[sx(span-root-1.1),tipY+.27,tipBack-rootZ-.2],[sx(mid-root),.27,rootBack-rootZ-.4]],[0,.05,0],m.light);
   wingMarking(wing,sx(span*.64-root),.3,((tipZ+tipBack)*.5-rootZ)*.7,m.marking,REFERENCES[variant].insignia);
@@ -256,7 +265,7 @@ function createCatalogJet(variant,enemy){
   if(s.canards)panel(g,[[sx(w*.7),1.2,-13],[sx(s.canards),1.2,-9],[sx(s.canards-.8),1.2,-6],[sx(w),1.2,-7]],[0,.22,0],m.light);
   if(!s.noTailplane){const yy=s.tTail?s.tailHeight:0,spanTail=s.tailSpan;panel(g,[[sx(1),yy,10],[sx(spanTail),yy+(s.tailDroop||0),15],[sx(spanTail-1),yy+(s.tailDroop||0),19],[sx(1),yy,17]],[0,.32,0],m.skin)}
   if(s.intake!=='nose'&&s.intake!=='chin'){
-   const ix=sx(w*.85);cuboid(g,s.harrier?2.7:2.4,2.6,6,m.dark,ix,-.6,-6);cuboid(g,s.harrier?2.35:2.05,2.2,.12,shared.black,ix,-.6,-9.1);cuboid(g,2.5,.2,.6,m.light,ix,.8,-9);
+   recessedIntake(g,{...m,black:shared.black},{x:sx(w*.92+.3),y:-.65,z:-10,width:s.harrier?2.9:2.65,height:2.65,depth:4.5,oval:!!s.harrier});
   }
   if(!s.internal){const px=s.swing?sx(w+1):sx(s.wing[0]*.5);cuboid(g,.4,1.1,4,m.dark,px,-.8,3);missile(g,px,-1.6,2.7,.95);bomb(g,sx(w+1.3),-2,7)}
   else panel(g,[[sx(.3),-2.25,-5],[sx(w*.7),-2.25,-3],[sx(w*.7),-2.25,8],[sx(.3),-2.25,8]],[0,.1,0],m.dark);
@@ -273,11 +282,11 @@ function createCatalogJet(variant,enemy){
   stroke(g,[[bx+.2,2,16.5],[tx+.2,height-1,14.4]],m.dark,.05);
   panel(g,[[tx,height-2,12],[tx,height-.8,12.5],[tx,height-.9,14.3],[tx,height-2,14.6]],[.4,0,0],m.dark);
  }
- if(s.intake==='chin'){cuboid(g,w*1.6,2.6,6,m.skin,0,-1.6,-8);const opening=mesh(g,new T.CircleGeometry(1,24),shared.black,0,-1.6,-11.1);opening.rotation.y=Math.PI;opening.scale.set(w*.7,1.1,1)}
+ if(s.intake==='chin')recessedIntake(g,{...m,black:shared.black},{x:0,y:-2.1,z:-11.5,width:w*1.55,height:2.5,depth:5,oval:!['typhoon','yf32'].includes(variant)});
  if(s.intake==='nose'){
-  const lip=mesh(g,new T.TorusGeometry(1.6,.2,8,28),m.light,0,0,-n+.5);
-  const mouth=mesh(g,new T.CircleGeometry(1.5,24),shared.black,0,0,-n+.4);mouth.rotation.y=Math.PI;
-  if(s.noseCone!==false){const cone=mesh(g,new T.ConeGeometry(.95,3.6,20),new T.MeshStandardMaterial({color:0x315f42,roughness:.55}),0,0,-n-.6);cone.rotation.x=-Math.PI/2;}
+  recessedIntake(g,{...m,black:shared.black},{z:-n-.07,width:3.36,height:3.36,depth:1.1,oval:true});
+  if(s.noseCone!==false){const cone=mesh(g,new T.ConeGeometry(.95,3.6,24),new T.MeshStandardMaterial({color:0x315f42,roughness:.55}),0,0,-n-.6);cone.rotation.x=-Math.PI/2;}
+  else if(variant.startsWith('mig'))cuboid(g,.12,2.8,.5,m.light,0,0,-n+.2);
  }
  if(s.harrier){for(const side of [-1,1])for(const z of [-3,7]){const nozzle=tube(g,.8,.95,1.7,shared.nozzle,side*(w+.5),-.8,z);nozzle.rotation.set(0,0,side*Math.PI/2);cuboid(g,.2,2,1,m.dark,side*s.wing[0]*.8,-1.2,6)}}
  for(let i=0;i<s.engines;i++){const x=s.engines===1?0:(i-(s.engines-1)/2)*spacing*2;
@@ -292,7 +301,7 @@ function createCatalogJet(variant,enemy){
  batchStaticDetails(g,glows);return g;
 }
 
-export function createJet(variant='falcon',enemy=false){
+function buildJet(variant='falcon',enemy=false){
   if(['spitfire','hurricane','b2','sr71','xb70','x43'].includes(variant))return createSpecialAircraft(variant,enemy,{mesh,cuboid,tube,stroke,panel,hull,wingMarking,engine,bomb,batchStaticDetails,finishPaint,shared});
   if(EXTRA_AIRCRAFT[variant])return createCatalogJet(variant,enemy);
   if(variant==='a10')return createA10(enemy);
@@ -309,7 +318,7 @@ export function createJet(variant='falcon',enemy=false){
     const sx=x=>side*x;
     panel(g,[[sx(1.8),.3,-14],[sx(3),.3,-8],[sx(stealth?8:6),.3,1],[sx(3),.3,7]],[0,.45,0],m.skin);
     const wing=stealth?[[sx(3.1),0,-8],[sx(21.5),0,8],[sx(15.7),0,12],[sx(4),0,6]]:[[sx(2.5),0,-4],[sx(20),0,7],[sx(18.5),0,10.6],[sx(3),0,7.8]];
-    panel(g,wing,[0,.42,0],m.skin);
+    mesh(g,airfoilGeometry([[wing[0][0],0,wing[0][2],wing[3][2],.48],[wing[2][0],0,T.MathUtils.lerp(wing[0][2],wing[1][2],.83),wing[2][2],.25],[wing[1][0],0,wing[1][2],wing[1][2]+.14,.05]]),m.skin);
     // Trailing-edge flaps have their own bevel and fine hinge lines.
     panel(g,[[sx(5),.06,5.8],[sx(17),.06,8.6],[sx(16.7),.06,10.4],[sx(5),.06,7.8]],[0,.18,0],m.light);
     stroke(g,[[sx(4),.27,-2.8],[sx(18.5),.27,7.1]],m.dark,.027);
@@ -319,10 +328,7 @@ export function createJet(variant='falcon',enemy=false){
     stroke(g,[[sx(3),.53,13.3],[sx(10),.53,16.1]],m.dark,.03);
     // Recessed, dark intake mouths sit beneath the leading edge.
     const ix=sx(stealth?3.7:2.2);
-    cuboid(g,2.9,2.7,7,m.dark,ix,-1.6,-2.6);
-    cuboid(g,2.45,2.1,.18,shared.black,ix,-1.4,-6.2);
-    cuboid(g,2.9,.2,.5,m.light,ix,-.15,-6.2);
-    cuboid(g,.18,2.7,.7,m.light,ix+side*1.4,-1.4,-6.1);
+    recessedIntake(g,{...m,black:shared.black},{x:ix,y:-1.6,z:-6.2,width:2.9,height:2.7,depth:5.5});
     for(const x of [8.2,13.2]){cuboid(g,.34,1.7,3.8,m.dark,sx(x),-1.0,3);missile(g,sx(x),-2.1,2.5,x>10?.85:1.05)}
     const nav=mesh(g,new T.SphereGeometry(.18,8,6),side<0?shared.red:shared.green,sx(stealth?21:19.5),.15,8.4);
     nav.castShadow=false;
@@ -352,6 +358,8 @@ export function createJet(variant='falcon',enemy=false){
   g.userData.exhaust=glows;g.userData.variant=stealth?'wraith':'falcon';batchStaticDetails(g,glows);return g;
 }
 
+export function createJet(variant='falcon',enemy=false){const g=buildJet(variant,enemy);addAirframeMarkings(g,variant,['f117','sr71','x43','b2'].includes(variant)||variant.startsWith('future'));return g}
+
 export function updateJetVisuals(group,time,boost=false,flight={}){
   updateWingMotion(group,flight);
   if(group.userData.foldingTips){
@@ -369,9 +377,9 @@ export function updateJetVisuals(group,time,boost=false,flight={}){
   }
   for(const e of group.userData.exhaust||[]){
     const pulse=1+Math.sin(time*47+e.phase)*.07+Math.sin(time*23)*.04;
-    const extension=(boost?1.8:.75)*pulse;
+    const extension=(boost?1.55:.18)*pulse;
     e.core.scale.y=extension;e.halo.scale.y=extension;
     e.core.position.z=e.origin+1.35+2.75*extension;e.halo.position.z=e.origin+1.35+4*extension;
-    e.core.material.opacity=boost?.95:.65;e.halo.material.opacity=boost?.36:.2;
+    e.core.material.opacity=boost?.85:.07;e.halo.material.opacity=boost?.24:.025;e.disk.material.opacity=boost?.8:.28;
   }
 }

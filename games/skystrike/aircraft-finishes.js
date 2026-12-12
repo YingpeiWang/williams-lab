@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {REFERENCES} from './aircraft-reference.js?v=team102-20261212';
+import {REFERENCES} from './aircraft-reference.js?v=realism-20261212';
 // Object-space paint avoids stretched textures and keeps camouflage attached to moving wings.
 export function applyLivery(material,id){
  const ref=REFERENCES[id];if(!ref)return;

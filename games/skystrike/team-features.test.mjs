@@ -32,6 +32,6 @@ for(const id of Object.keys(AIRCRAFT)){
 for(let i=0;i<8;i++){
  const a={mesh:createSquadronJet('blue',i),hp:700,team:'blue'};resetWingman(a,i);a.target=chooseWingmanTarget(a,[enemy],[ground],i);assert(a.target);const start=a.mesh.position.clone();
  for(let f=0;f<600;f++)steerWingman(a,player,1/60,i);assert(a.mesh.position.distanceTo(start)>500);assert(a.mesh.position.toArray().every(Number.isFinite));assert(a.mesh.position.y>=135);const frozen=a.mesh.position.clone();steerWingman(a,player,0,i);assert(a.mesh.position.equals(frozen));
- let count=0;a.mesh.traverse(o=>{if(o.isMesh)count++});assert(count<=3,'Team combat stays within its AI draw-call budget');
+ assert(a.mesh.isLOD);let count=0;a.mesh.levels[1].object.traverse(o=>{if(o.isMesh)count++});assert(count<=3,'Distant team aircraft stay within their draw-call budget');
 }
 console.log('102 cockpit/chase cameras; player-only flare inventory, cooldown, decoy capture/expiry; team targeting, victory, terrain pads, wingman movement, and friendly-fire filters passed.');
