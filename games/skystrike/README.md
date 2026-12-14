@@ -371,3 +371,5 @@ Canopy arches have smoother longitudinal profiles, clearer reflective glazing, a
 Nearby team aircraft use detailed F-15/F-18 and MiG-29/Su-27 models. Beyond 850 game units, they switch to lightweight shared models with hysteresis to avoid rapid toggling. The aircraft are still original stylized interpretations, not exact replicas.
 
 Run `node realism.test.mjs` for shape-preserving smoothing, airfoil normals and thickness, recessed inlet depth, tail stencil support, cruise/boost exhaust, paint shader composition, and nearby/distant aircraft detail switching. Related reference: [NASA wing geometry](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/wing-geometry/).
+
+Arrow-key steering: ↑ climbs, ↓ descends, ← turns left, → turns right. WASD remains available. Arrow keys prevent page scrolling during active flight and retain normal menu behavior.

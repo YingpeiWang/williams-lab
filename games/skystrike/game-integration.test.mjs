@@ -29,6 +29,7 @@ try{
  const key=(code,repeat=false)=>events.keydown({code,repeat,preventDefault(){}});
  key('Digit1');assert.equal(g.view,'cockpit');key('Digit1',true);assert.equal(g.view,'cockpit');frame(performance.now()+32);key('Digit1');assert.equal(g.view,'chase');
  g.reset();assert.equal(g.state,'takeoff');g.updateSequence(10);assert.equal(g.state,'playing');
+ for(const code of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']){let prevented=false;events.keydown({code,repeat:false,preventDefault(){prevented=true}});assert(prevented,'Flight arrows prevent scrolling');assert(g.keys[code]);events.keyup({code});assert.equal(g.keys[code],false)}
  const red=g.enemies[0];g.projectile('sam',g.pos.clone().add(new T.Vector3(0,0,700)),new T.Vector3(0,0,-440),g.player,red);
  const sam=g.shots.at(-1);key('KeyF');g.updatePlayer(1/60);assert.equal(g.flareState.charges,11);assert(sam.decoy,'F input diverts an incoming player-targeted missile');
  const a=g.allies[0];g.projectile('sam',a.mesh.position.clone().add(new T.Vector3(0,0,700)),new T.Vector3(0,0,-440),a,red);const allyMissile=g.shots.at(-1);g.updateShots(1/60);assert(!allyMissile.decoy,'AI-targeted missile is not diverted by player flares');

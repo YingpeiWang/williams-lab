@@ -86,7 +86,7 @@ $('sound').onclick=()=>{const muted=sound.toggle();$('sound').textContent=muted?
 $('start').onclick=()=>{sound.start().catch(()=>{});if(state==='paused')resume();else if(state==='base')beginTakeoff();else reset()};
 $('mission-mode').onchange=()=>{if(state==='ready'||state==='ended')configureMission($('mission-mode').value)};
 function switchView(){view=toggleView(view);viewChanged=true;document.body.classList.toggle('cockpit-view',view==='cockpit');$('view-name').textContent=view==='cockpit'?(fleet[$('aircraft').value]?.userData.uncrewed?'REMOTE FLIGHT DECK · 1 TO SWITCH':'COCKPIT · 1 TO SWITCH'):'CHASE · 1 TO SWITCH'}
-const flightKeys=new Set(['Space','ShiftLeft','ShiftRight','KeyW','KeyS','KeyA','KeyD','KeyQ','KeyE','KeyB','KeyM','KeyR','KeyF','Digit1','Numpad1','Escape']);
+const flightKeys=new Set(['Space','ShiftLeft','ShiftRight','KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyE','KeyB','KeyM','KeyR','KeyF','Digit1','Numpad1','Escape']);
 addEventListener('keydown',e=>{
  if(!flightKeys.has(e.code))return;
  if(e.code==='Digit1'||e.code==='Numpad1'){if(e.target?.tagName==='SELECT')return;e.preventDefault();if(!e.repeat)switchView();return}
@@ -131,7 +131,7 @@ function updateShots(dt){
  }
 }
 function updatePlayer(dt){
- time+=dt;safetyTimer-=dt;const attitude=stepFlightAttitude({pitch,yaw,bank,roll},flightMotion,{pitch:(keys.KeyW?1:0)-(keys.KeyS?1:0),turn:(keys.KeyA?1:0)-(keys.KeyD?1:0),roll:(keys.KeyQ?1:0)-(keys.KeyE?1:0)},profile(),speed,dt);({pitch,yaw,bank,roll}=attitude);
+ time+=dt;safetyTimer-=dt;const attitude=stepFlightAttitude({pitch,yaw,bank,roll},flightMotion,{pitch:((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0),turn:((keys.KeyA||keys.ArrowLeft)?1:0)-((keys.KeyD||keys.ArrowRight)?1:0),roll:(keys.KeyQ?1:0)-(keys.KeyE?1:0)},profile(),speed,dt);({pitch,yaw,bank,roll}=attitude);
  speed=T.MathUtils.damp(speed,keys.ShiftLeft||keys.ShiftRight?profile().boost:profile().cruise,1.6+profile().agility*.6,dt);forward.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));pos.addScaledVector(forward,speed*dt);
  if(pos.y<Math.max(15,environment.heightAt(pos.x,pos.z)+4)){hull=0;explode(pos);finish(false);return}pos.y=Math.min(pos.y,2200);
  stepFlares(flareState,dt);if(pressed.KeyF){const right=new T.Vector3(1,0,0).applyEuler(new T.Euler(pitch,yaw,bank+roll,'YXZ'));if(deployFlares(flareState,player,forward.clone().multiplyScalar(speed),right).length){sound.burst(.35,2200,.16);sound.beep(620,.07,.03)}}pressed.KeyF=false;
