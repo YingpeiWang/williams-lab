@@ -1,4 +1,4 @@
-import {expandReferences} from './aircraft-expansion.js?v=felon-20261215';
+import {expandReferences} from './aircraft-expansion.js?v=landscape-20261215';
 // Representative dimensions/proportions and classic schemes, not a particular serial number.
 // span and length in metres; used to correct model planforms without altering arcade performance.
 export const REFERENCES={
