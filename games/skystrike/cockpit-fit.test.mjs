@@ -27,4 +27,4 @@ for(const id of Object.keys(AIRCRAFT)){
  ray.set(new T.Vector3(peak.x,40,peak.z),down);const roof=ray.intersectObjects(body,false)[0];assert(roof);
  assert(peak.y-roof.point.y>.7&&peak.y-roof.point.y<=rise+.1,`${id} canopy rises visibly without being oversized`);
 }
-console.log('All 102 cockpit fits passed: connected rims, outward normals, model-specific dimensions, and canopy height.');
+console.log('All 105 cockpit fits passed: connected rims, outward normals, model-specific dimensions, and canopy height.');

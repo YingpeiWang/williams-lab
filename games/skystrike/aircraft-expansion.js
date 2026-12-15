@@ -2,6 +2,9 @@
 // Future aircraft are explicitly fictional designs.
 const real=(id,name,base,ratio,shape={},layout=null)=>({id,name,base,ratio,shape,layout});
 export const REAL_ADDITIONS=[
+ real('u2','U-2 Dragon Lady','f104',1.66,{nose:23,width:1.8,wing:[40,-2,-1,4,5],tTail:false,tailHeight:9,tipMissiles:false}),
+ real('er2','NASA ER-2','f104',1.64,{nose:24,width:1.9,wing:[42,-2,-1,4,5],tTail:false,tailHeight:9.4,tipMissiles:false}),
+ real('wb57','NASA WB-57','f5',1.92,{nose:22,width:2.6,wing:[42,-3,1,7,7],tTail:false,tailHeight:10,engines:2,engineSpacing:7,tipMissiles:false},'tandem'),
  real('f86','F-86 Sabre','f5',.97,{wing:[18,-4,4,7,6],nose:21,width:2.4,engines:1,tails:1,intake:'nose',noseCone:false,tipMissiles:false,tailHeight:8}),
  real('f100','F-100 Super Sabre','f5',.63,{wing:[16,-5,5,8,7],nose:25,width:2.5,engines:1,intake:'nose',noseCone:false,tipMissiles:false,tailHeight:10}),
  real('f101','F-101 Voodoo','f4',.60,{wing:[16,0,8,11,8],nose:29,tTail:true,tailHeight:10,dihedral:0,tailDroop:0}),
@@ -47,15 +50,17 @@ export const ADDITIONS=[...REAL_ADDITIONS,...FUTURE_ADDITIONS];
 export function expandAircraft(base){return Object.fromEntries(ADDITIONS.map((a,i)=>{
  const b=base[a.base],shape={...b.shape,...a.shape};if(a.shape.engines===1)shape.engineSpacing=0;
  const category=a.future?'Future concepts':i<11?'US classics & prototypes':i<15?'Asian jets':i<22?'European classics':'Russian classics';
- return[a.id,Object.freeze({...b,name:a.name,category,role:a.future?'Fictional advanced fighter':b.role,
+ const recon=['u2','er2','wb57'].includes(a.id);
+ return[a.id,Object.freeze({...b,name:a.name,category:recon?'Reconnaissance & high altitude':category,ceiling:recon?22000:16000,endurance:recon?1500:900,fuelBurn:recon?.7:1,role:recon?'High-altitude reconnaissance (arcade armed)':a.future?'Fictional advanced fighter':b.role,
  description:a.future?'Original futuristic design with angular surfaces, illuminated trim, and an arcade combat loadout.':'Original stylized interpretation with its own wing proportions, cockpit, and representative finish. Arcade loadout.',shape:Object.freeze(shape),
- cruise:a.future?265+(i%5)*12:b.cruise,boost:a.future?440+(i%6)*18:b.boost,agility:a.future?1.05+(i%5)*.1:b.agility,
+ cruise:recon?190:a.future?265+(i%5)*12:b.cruise,boost:recon?330:a.future?440+(i%6)*18:b.boost,agility:a.future?1.05+(i%5)*.1:b.agility,
  bombs:a.future?14+(i%4)*4:b.bombs,missiles:a.future?18+(i%5)*2:b.missiles})];
 }))}
 export function expandReferences(base){return Object.fromEntries(ADDITIONS.map((a,i)=>{
  const b=base[a.base],colors=a.future?[[0x243545,0x4e697b,0x243545],[0xc3ced2,0x657b8b,0xc3ced2],[0x3b293f,0x6d5276,0x3b293f],[0x354843,0x779786,0x354843]][i%4]:b.colors;
- return[a.id,{...b,span:a.ratio,length:1,approximate:true,colors,under:a.future?0x607685:b.under,pattern:a.future?2:b.pattern,
- scheme:a.future?'Original future-concept finish':`Representative ${b.scheme.toLowerCase()}`,insignia:a.future?'future':b.insignia}];
+ const recon=['u2','er2','wb57'].includes(a.id),rc=a.id==='u2'?0x20252b:0xf0f1e9;
+ return[a.id,{...b,span:a.ratio,length:1,approximate:true,colors:recon?[rc,rc,rc]:colors,under:recon?rc:a.future?0x607685:b.under,pattern:a.future?2:b.pattern,
+ scheme:recon?(a.id==='u2'?'Reconnaissance black':'NASA white / blue research finish'):a.future?'Original future-concept finish':`Representative ${b.scheme.toLowerCase()}`,insignia:a.future?'future':b.insignia}];
 }))}
 export function expandCockpits(base){return Object.fromEntries(ADDITIONS.map(a=>{
  const b=base[a.base],layout=a.layout||b[4],front=a.shape.nose?Math.max(-a.shape.nose+5,b[0]):b[0];

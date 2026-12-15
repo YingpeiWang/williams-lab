@@ -1,4 +1,4 @@
-import {createJet,updateJetVisuals} from './aircraft.js?v=realism-20261212';
+import {createJet,updateJetVisuals} from './aircraft.js?v=systems-20261214';
 import * as T from './three.module.js';
 const nose=new T.Vector3(0,0,-1),axis=new T.Vector3(0,1,0);
 // Shared lightweight AI geometry keeps the larger battle affordable.

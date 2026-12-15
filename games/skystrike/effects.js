@@ -14,7 +14,7 @@ const models={};
 function buildWeapon(type){const g=new T.Group();
  if(type==='missile'){
   tube(g,.65,8,white);cone(g,.65,2.4,nose,-5.2);tube(g,.72,.35,steel,-2.7);tube(g,.69,.25,steel,2.5);
-  for(let i=0;i<4;i++){const f=new T.Group();f.rotation.z=i*Math.PI/2;g.add(f);const shape=new T.Shape();shape.moveTo(.5,0);shape.lineTo(2.15,2);shape.lineTo(2.15,3.6);shape.lineTo(.5,3.3);shape.closePath();const fin=mesh(new T.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:false}),white,f);fin.rotation.x=Math.PI/2;fin.position.z=.3;}
+  for(let i=0;i<4;i++){const f=new T.Group();f.rotation.z=i*Math.PI/2;g.add(f);const shape=new T.Shape();shape.moveTo(.5,0);shape.lineTo(2.15,2);shape.lineTo(2.15,3.6);shape.lineTo(.5,3.3);shape.closePath();const fin=mesh(new T.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:false}),white,f);fin.rotation.x=Math.PI/2;fin.position.z=.3;fin.name='steering-fin';}
   cone(g,.5,5,fire,6.4,true);tube(g,.7,.6,steel,4.1);
  }else if(type==='bomb'){
   const body=mesh(new T.SphereGeometry(1.65,16,12),olive,g);body.scale.set(1,1,3);tube(g,.8,2.8,olive,4.3);

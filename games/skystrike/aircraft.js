@@ -1,12 +1,12 @@
-import {smoothSections,airfoilGeometry,recessedIntake} from './airframe-surfaces.js?v=realism-20261212';
-import {addAirframeMarkings} from './aircraft-markings.js?v=realism-20261212';
-import {createSpecialAircraft} from './aircraft-special.js?v=realism-20261212';
+import {smoothSections,airfoilGeometry,recessedIntake} from './airframe-surfaces.js?v=systems-20261214';
+import {addAirframeMarkings} from './aircraft-markings.js?v=systems-20261214';
+import {createSpecialAircraft} from './aircraft-special.js?v=systems-20261214';
 import * as T from './three.module.js';
-import {createCockpit} from './cockpits.js?v=realism-20261212';
-import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=realism-20261212';
-import {REFERENCES,referenceShape} from './aircraft-reference.js?v=realism-20261212';
-import {applyLivery} from './aircraft-finishes.js?v=realism-20261212';
-import {updateWingMotion} from './wing-animation.js?v=realism-20261212';
+import {createCockpit} from './cockpits.js?v=systems-20261214';
+import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=systems-20261214';
+import {REFERENCES,referenceShape} from './aircraft-reference.js?v=systems-20261214';
+import {applyLivery} from './aircraft-finishes.js?v=systems-20261214';
+import {updateWingMotion} from './wing-animation.js?v=systems-20261214';
 
 // Aircraft are authored nose-forward along -Z. All dimensions are game-world units.
 const palettes = {
@@ -220,8 +220,8 @@ function createStealthFighter(variant,enemy){
   }
   if(!raptor){
     // Single broad, serrated circular nozzle identifies the Lightning II from aft.
-    engine(g,0,0,17.4,2.45,glows);
-    for(let i=0;i<20;i++){const a=i/20*Math.PI*2;const p=panel(g,[[0,-.18,0],[.25,0,.6],[0,.18,0]],[.06,0,0],shared.nozzleRim);p.position.set(Math.cos(a)*2.5,Math.sin(a)*2.5,18.5);p.rotation.z=a;}
+    const swivel=new T.Group();swivel.position.set(0,0,17.4);g.add(swivel);g.userData.hoverNozzle=swivel;engine(swivel,0,0,0,2.45,glows);
+    for(let i=0;i<20;i++){const a=i/20*Math.PI*2;const p=panel(swivel,[[0,-.18,0],[.25,0,.6],[0,.18,0]],[.06,0,0],shared.nozzleRim);p.position.set(Math.cos(a)*2.5,Math.sin(a)*2.5,1.1);p.rotation.z=a;}
     // Small dorsal vents and underside electro-optical sensor housing.
     for(let i=0;i<5;i++)cuboid(g,1.5,.05,.18,m.dark,0,2.8,-1.5+i*.35);
     const sensor=mesh(g,new T.OctahedronGeometry(.7),m.glass,0,-1.7,-14.1);sensor.scale.set(.85,.65,1.5);

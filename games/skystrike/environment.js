@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {terrainHeight,coastX,noise} from './terrain.js?v=realism-20261212';
+import {terrainHeight,coastX,noise} from './terrain.js?v=systems-20261214';
 
 function canvasTexture(size,paint){const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d'),size);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex}
 export function improveEnvironment(scene,renderer,sun,materials){
@@ -10,12 +10,12 @@ export function improveEnvironment(scene,renderer,sun,materials){
  scene.add(sun.target);scene.fog=new T.FogExp2(0xb6cbd4,.000085);
  for(const child of scene.children)if(child.isHemisphereLight){child.intensity=1.1;child.color.set(0xc6dff5);child.groundColor.set(0x656951)}
  const sunOffset=new T.Vector3(-1600,2300,-900);
- const skyMaterial=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sunDir:{value:sunOffset.clone().normalize()}},vertexShader:`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`
- varying vec3 vDir;uniform vec3 sunDir;
+ const skyMaterial=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{altitude:{value:0},sunDir:{value:sunOffset.clone().normalize()}},vertexShader:`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`
+ varying vec3 vDir;uniform vec3 sunDir;uniform float altitude;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.0),f.x),f.y);}
  void main(){vec3 d=normalize(vDir);float h=pow(max(d.y,0.0),.42);vec3 c=mix(vec3(.62,.75,.83),vec3(.065,.23,.48),h);float s=max(dot(d,sunDir),0.0);c+=vec3(1.0,.70,.36)*pow(s,28.0)*.18;c+=vec3(1.0,.87,.64)*smoothstep(.99965,.99985,s)*3.0;
- vec2 p=d.xz/max(d.y+.1,.08)*2.5;float wisps=noise(p*vec2(.8,3.0))*.65+noise(p*vec2(2.0,7.0))*.35;float cloud=smoothstep(.58,.86,wisps)*smoothstep(.08,.4,d.y)*.35;c=mix(c,vec3(.85,.90,.94),cloud);gl_FragColor=vec4(c,1.0);
+ vec2 p=d.xz/max(d.y+.1,.08)*2.5;float wisps=noise(p*vec2(.8,3.0))*.65+noise(p*vec2(2.0,7.0))*.35;float cloud=smoothstep(.58,.86,wisps)*smoothstep(.08,.4,d.y)*.35;c=mix(c,vec3(.85,.90,.94),cloud);c=mix(c,c*vec3(.16,.23,.38),smoothstep(7000.0,26000.0,altitude)*smoothstep(.05,.8,d.y));gl_FragColor=vec4(c,1.0);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
@@ -24,7 +24,7 @@ export function improveEnvironment(scene,renderer,sun,materials){
  const reflectionScene=new T.Scene();reflectionScene.add(new T.Mesh(new T.SphereGeometry(100,32,16),skyMaterial));
  const ground=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshBasicMaterial({color:0x66705a}));ground.rotation.x=-Math.PI/2;ground.position.y=-40;reflectionScene.add(ground);
  const pmrem=new T.PMREMGenerator(renderer),reflection=pmrem.fromScene(reflectionScene,.04,.1,300);scene.environment=reflection.texture;scene.environmentIntensity=.7;pmrem.dispose();ground.geometry.dispose();ground.material.dispose();reflectionScene.children[0].geometry.dispose();
- const extent=26000,segments=256,geo=new T.PlaneGeometry(extent,extent,segments,segments);geo.rotateX(-Math.PI/2);geo.translate(0,0,-3500);
+ const extent=52000,segments=384,geo=new T.PlaneGeometry(extent,extent,segments,segments);geo.rotateX(-Math.PI/2);geo.translate(0,0,-3500);
  const p=geo.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,terrainHeight(p.getX(i),p.getZ(i)));geo.computeVertexNormals();
  const terrainMap=canvasTexture(1024,(ctx,n)=>{const image=ctx.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const wx=(x/n-.5)*extent,wz=(y/n-.5)*extent-3500,h=terrainHeight(wx,wz),grain=noise(wx*.07,wz*.07),field=noise(Math.floor(wx/170),Math.floor(wz/230));
@@ -41,7 +41,7 @@ export function improveEnvironment(scene,renderer,sun,materials){
  const cloudMap=canvasTexture(128,(ctx,n)=>{for(const [x,y,r]of [[.29,.57,.28],[.49,.42,.32],[.69,.53,.27],[.48,.65,.35]]){const g=ctx.createRadialGradient(n*x,n*y,0,n*x,n*y,n*r);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.5,'rgba(235,242,250,.65)');g.addColorStop(1,'rgba(175,193,210,0)');ctx.fillStyle=g;ctx.fillRect(0,0,n,n)}});
  const clouds=[];for(let i=0;i<42;i++){const m=new T.SpriteMaterial({map:cloudMap,color:i%3?0xf8f5ee:0xdbe5eb,transparent:true,opacity:.62,depthWrite:false,fog:true});const cloud=new T.Sprite(m);cloud.position.set((noise(i,2)-.5)*22000,2300+noise(i,7)*700,-11500+noise(i,9)*18000);cloud.scale.set(1500+noise(i,12)*1800,600+noise(i,14)*550,1);clouds.push({mesh:cloud,x:cloud.position.x});scene.add(cloud)}
  // Instanced tree patches provide scale cues without hundreds of draw calls.
- const trees=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({color:0x344b32,roughness:1}),650),dummy=new T.Object3D();let count=0;
- for(let i=0;i<1800&&count<650;i++){const x=-5700+noise(i,31)*7900,z=-10000+noise(i,51)*12200,h=terrainHeight(x,z);if(h<14||h>400||noise(x*.001,z*.001)<.48)continue;const size=6+noise(i,80)*10;dummy.position.set(x,h+size*.7,z);dummy.scale.set(size*.65,size,size*.65);dummy.rotation.y=i;dummy.updateMatrix();trees.setMatrixAt(count++,dummy.matrix)}trees.count=count;trees.receiveShadow=true;scene.add(trees);
- return {heightAt:terrainHeight,update(pos,time=0){sky.position.copy(pos);sun.position.copy(pos).add(sunOffset);sun.target.position.copy(pos);ripple.offset.set(time*.003,time*.0015);for(const cloud of clouds)cloud.mesh.position.x=cloud.x+Math.sin(time*.006)*90;}};
+ const trees=new T.InstancedMesh(new T.ConeGeometry(1,2.8,6),new T.MeshStandardMaterial({color:0x344b32,roughness:1}),6500),dummy=new T.Object3D();let count=0;
+ for(let i=0;i<24000&&count<6500;i++){const x=-5700+noise(i,31)*7900,z=-10000+noise(i,51)*12200,h=terrainHeight(x,z);if(h<14||h>1100||noise(x*.001,z*.001)<.48)continue;const size=6+noise(i,80)*10;dummy.position.set(x,h+size*1.4,z);dummy.scale.set(size*.65,size,size*.65);dummy.rotation.y=i;dummy.updateMatrix();trees.setMatrixAt(count,dummy.matrix);trees.setColorAt(count,new T.Color().setHSL(.26+noise(i,90)*.08,.25,.18+noise(i,91)*.12));count++}trees.count=count;trees.receiveShadow=true;scene.add(trees);const trunks=new T.InstancedMesh(new T.CylinderGeometry(.09,.12,2.7,5),new T.MeshStandardMaterial({color:0x584531}),count);for(let i=0;i<count;i++){trees.getMatrixAt(i,dummy.matrix);trunks.setMatrixAt(i,dummy.matrix)}scene.add(trunks);
+ return {heightAt:terrainHeight,update(pos,time=0){sky.position.copy(pos);skyMaterial.uniforms.altitude.value=pos.y;scene.fog.density=.000085*Math.exp(-Math.max(0,pos.y-2000)/9000);sun.position.copy(pos).add(sunOffset);sun.target.position.copy(pos);ripple.offset.set(time*.003,time*.0015);for(const cloud of clouds)cloud.mesh.position.x=cloud.x+Math.sin(time*.006)*90;}};
 }

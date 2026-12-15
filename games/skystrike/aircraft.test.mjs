@@ -5,7 +5,7 @@ import {AIRCRAFT,aircraftProfile} from './aircraft-profiles.js';
 import {createJet,updateJetVisuals} from './aircraft.js';
 import {addLandingGear,createTakeoff,sampleFlight} from './flight-systems.js';
 const signatures=new Set();
-assert.equal(Object.keys(AIRCRAFT).length,102);
+assert.equal(Object.keys(AIRCRAFT).length,105);
 for(const id of Object.keys(AIRCRAFT)){
  const p=aircraftProfile(id);assert.equal(p,AIRCRAFT[id]);assert(p.boost>p.cruise&&p.cruise>0);assert(p.bombs>0&&p.missiles>=0);assert(p.damageTaken>0&&p.damageTaken<=1);
  const model=createJet(id);assert.equal(model.userData.variant,id);
