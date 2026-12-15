@@ -1,3 +1,4 @@
+import {createCockpitPanel} from './cockpit-panel.js?v=cockpit-20261215';
 import {createDynamics,resetDynamics,syncDynamics,stepDynamics,gunDirection,jettisonTanks} from './advanced-flight.js?v=felon-20261215';
 import {MISSILE_TYPES,acquireMissileTarget,stepGuidedMissile,lineOfSight} from './missile-types.js?v=felon-20261215';
 import {attachFlightDetails,updateFlightDetails,createCockpitInterior,createGunnerInterior} from './flight-details.js?v=felon-20261215';
@@ -161,9 +162,11 @@ function updatePlayer(dt){
  const fall=(dynamics.velocity.y+Math.sqrt(dynamics.velocity.y**2+19.62*Math.max(0,pos.y-12)))/9.81;marker.position.copy(pos).addScaledVector(dynamics.velocity,fall);marker.position.y=Math.max(13,environment.heightAt(marker.position.x,marker.position.z)+1);
  if(state==='playing'&&missionWon(modeId,targets,enemies))finish(true);if(Math.abs(pos.x)>10000||Math.abs(pos.z)>12000){yaw=Math.atan2(pos.x,pos.z);pitch=0;syncDynamics(dynamics,pitch,yaw,0,speed)}
 }
+const cockpitPanel=createCockpitPanel($('cockpit-panel'));
 const radar=$('radar').getContext('2d');
 function incomingPlayerMissile(){return shots.some(s=>s.type==='sam'&&s.target===player&&!s.decoy&&!s.guidanceLost)}
 function hud(){
+ if(view==='cockpit')cockpitPanel.update({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,time:performance.now()/1000,speed,altitude:pos.y,pitch,roll,yaw,x:pos.x,z:pos.z,fuel:dynamics.fuel+dynamics.reserve,capacity:(profile().endurance||900)+(dynamics.tanks?450:0),maxSpeed:profile().boost,hull:Math.max(0,hull/MAX_HULL*100),missile:MISSILE_TYPES[missileIndex].name,controls:dynamics.controls,heightAt:environment.heightAt,contacts:[...targets,...enemies,...allies].filter(t=>t.hp>0).map(t=>({x:t.mesh.position.x,z:t.mesh.position.z,friend:t.team==='blue'}))});
  const missileType=MISSILE_TYPES[missileIndex];
  $('view-name').textContent=view==='rear'?'REAR GUNNER · AUTOPILOT · G TO EXIT':view==='cockpit'?(fleet[$('aircraft').value]?.userData.uncrewed?'REMOTE FLIGHT DECK · 1 TO SWITCH':'COCKPIT · 1 TO SWITCH'):'CHASE · 1 TO SWITCH';
  const neutralized=targets.filter(t=>t.hp<=0).length,defeated=enemies.filter(e=>e.hp<=0).length,wingmen=allies.filter(a=>a.hp>0).length;
@@ -186,7 +189,7 @@ function animate(now){
  if((state==='landing'||state==='takeoff')&&dt>0){time+=dt;updateSequence(dt)}else if(state==='playing'&&dt>0)updatePlayer(dt);
  const visualDt=state==='paused'?0:dt;vfx.update(visualDt);updateBaseVisuals(time);flareVisuals.sync(flareState);
  const active=fleet[$('aircraft').value];for(const model of Object.values(fleet))model.visible=model===active&&view==='chase';for(const gear of landingGears){gear.visible=gearAmount>.01;gear.scale.y=Math.max(.01,gearAmount)}
- active.position.copy(pos);active.rotation.set(pitch,yaw,bank+roll,'YXZ');updateFlightDetails(active,dynamics,visualDt);cockpitInterior.visible=view==='cockpit';gunnerInterior.visible=view==='rear';updateJetVisuals(active,time,!!(keys.ShiftLeft||keys.ShiftRight||state==='takeoff'),{dt:visualDt,speed,cruise:profile().cruise,maxSpeed:profile().boost,gear:gearAmount,boosting:state==='playing'&&!!(keys.ShiftLeft||keys.ShiftRight),forceExtended:state!=='playing'});
+ active.position.copy(pos);active.rotation.set(pitch,yaw,bank+roll,'YXZ');updateFlightDetails(active,dynamics,visualDt);cockpitInterior.visible=false;gunnerInterior.visible=view==='rear';updateJetVisuals(active,time,!!(keys.ShiftLeft||keys.ShiftRight||state==='takeoff'),{dt:visualDt,speed,cruise:profile().cruise,maxSpeed:profile().boost,gear:gearAmount,boosting:state==='playing'&&!!(keys.ShiftLeft||keys.ShiftRight),forceExtended:state!=='playing'});
  updateViewCamera(camera,view,active,{pos,forward,yaw,bank,mode:state==='paused'?pausedState:state,dt:visualDt,aim:gunDirection(dynamics,true)},viewChanged);viewChanged=false;environment.update(pos,time);
  marker.visible=state==='playing'&&view==='chase';$('reticle').style.display=state==='playing'||view==='cockpit'||view==='rear'?'block':'none';sound.update({speed,maxSpeed:profile().boost,engine:profile().engine,active:['playing','landing','takeoff'].includes(state)&&(state!=='playing'||dynamics.fuel+dynamics.reserve>0),boost:!!(keys.ShiftLeft||keys.ShiftRight),warning:incomingPlayerMissile(),locked:!!locked&&lockTime>=MISSILE_TYPES[missileIndex].lock});hud();renderer.render(scene,camera);
 }
