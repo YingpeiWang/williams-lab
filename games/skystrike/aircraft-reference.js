@@ -1,4 +1,4 @@
-import {expandReferences} from './aircraft-expansion.js?v=systems-20261214';
+import {expandReferences} from './aircraft-expansion.js?v=felon-20261215';
 // Representative dimensions/proportions and classic schemes, not a particular serial number.
 // span and length in metres; used to correct model planforms without altering arcade performance.
 export const REFERENCES={
@@ -50,6 +50,8 @@ export const REFERENCES={
  wraith:{scheme:'Original Wraith charcoal',colors:[0x45525d,0x29343e,0x45525d],under:0x697782,pattern:2,insignia:'us'}
 };
 Object.assign(REFERENCES,expandReferences(REFERENCES));
+// Override after expanding the catalog: this photo-inspired finish belongs only to the Su-57.
+REFERENCES.su57={...REFERENCES.su57,scheme:'Light silver with dark silver stepped dorsal camouflage',colors:[0xc9cdd0,0x414b54,0x828d96],under:0xc7cdd1,pattern:6};
 export function referenceShape(id,shape){
  const ref=REFERENCES[id],s={...shape,wing:[...shape.wing]};
  // Keep the authored nose/tail coordinates; correct the span-to-length relationship.

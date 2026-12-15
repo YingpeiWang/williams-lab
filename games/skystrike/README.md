@@ -394,3 +394,5 @@ F-35B lift-system reference: https://www.rolls-royce.com/products-and-services/d
 Reconnaissance research reference: https://www.nasa.gov/aeronautics/er-2-aircraft/
 
 Validation: advanced-flight.test.mjs covers banked pitch, gravity, engine-out behavior, fuel exhaustion, jettison, hover, altitude, timestep consistency, control surfaces, missile target classes, terrain occlusion and 60-second rear-autopilot departures. game-integration.test.mjs covers N/G/H/J, rearward firing, aim controls, refueling and pause. Existing aircraft/cockpit/wing/team suites remain in place.
+
+December 15: Su-57-only photo-inspired light-silver livery with mirrored dark-silver pixel-edged patches across the dorsal spine, wings and tailplanes. Pale underside and wing margins retained. Other aircraft retain their existing palettes.

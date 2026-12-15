@@ -1,12 +1,12 @@
-import {smoothSections,airfoilGeometry,recessedIntake} from './airframe-surfaces.js?v=systems-20261214';
-import {addAirframeMarkings} from './aircraft-markings.js?v=systems-20261214';
-import {createSpecialAircraft} from './aircraft-special.js?v=systems-20261214';
+import {smoothSections,airfoilGeometry,recessedIntake} from './airframe-surfaces.js?v=felon-20261215';
+import {addAirframeMarkings} from './aircraft-markings.js?v=felon-20261215';
+import {createSpecialAircraft} from './aircraft-special.js?v=felon-20261215';
 import * as T from './three.module.js';
-import {createCockpit} from './cockpits.js?v=systems-20261214';
-import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=systems-20261214';
-import {REFERENCES,referenceShape} from './aircraft-reference.js?v=systems-20261214';
-import {applyLivery} from './aircraft-finishes.js?v=systems-20261214';
-import {updateWingMotion} from './wing-animation.js?v=systems-20261214';
+import {createCockpit} from './cockpits.js?v=felon-20261215';
+import {EXTRA_AIRCRAFT} from './aircraft-catalog.js?v=felon-20261215';
+import {REFERENCES,referenceShape} from './aircraft-reference.js?v=felon-20261215';
+import {applyLivery} from './aircraft-finishes.js?v=felon-20261215';
+import {updateWingMotion} from './wing-animation.js?v=felon-20261215';
 
 // Aircraft are authored nose-forward along -Z. All dimensions are game-world units.
 const palettes = {
