@@ -1,4 +1,4 @@
-import {referenceShape} from './aircraft-reference.js?v=landscape-20261215';
+import {referenceShape} from './aircraft-reference.js?v=su57-fix-20261215';
 import * as T from './three.module.js';
 export function attachFlightDetails(jet,p){
  const m=new T.MeshStandardMaterial({color:p.shape?.color||0x75858f,metalness:.45,roughness:.4}),dark=new T.MeshStandardMaterial({color:0x242b30,metalness:.7,roughness:.35});

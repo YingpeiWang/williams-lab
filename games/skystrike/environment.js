@@ -1,6 +1,6 @@
-import {createTerrainMeshes,addLandscape} from './landscape.js?v=landscape-20261215';
+import {createTerrainMeshes,addLandscape} from './landscape.js?v=su57-fix-20261215';
 import * as T from './three.module.js';
-import {terrainHeight,coastX,noise,biomeAt,waterLevel,surfaceHeight} from './terrain.js?v=landscape-20261215';
+import {terrainHeight,coastX,noise,biomeAt,waterLevel,surfaceHeight} from './terrain.js?v=su57-fix-20261215';
 
 function canvasTexture(size,paint){const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d'),size);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex}
 export function improveEnvironment(scene,renderer,sun,materials){

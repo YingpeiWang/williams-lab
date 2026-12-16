@@ -1,6 +1,6 @@
 import * as T from './three.module.js';
-import {LAKES,terrainHeight,biomeAt,noise,protectedGround} from './terrain.js?v=landscape-20261215';
-import {shorelineRadius} from './landscape-data.js?v=landscape-20261215';
+import {LAKES,terrainHeight,biomeAt,noise,protectedGround} from './terrain.js?v=su57-fix-20261215';
+import {shorelineRadius} from './landscape-data.js?v=su57-fix-20261215';
 export function createTerrainMeshes(scene,material,extent=52000,segments=384){
  const step=extent/segments,minX=-extent/2,minZ=-3500-extent/2;
  const patches=LAKES.map(l=>({x0:minX+Math.floor((l.x-l.rx*1.48-minX)/step)*step,x1:minX+Math.ceil((l.x+l.rx*1.48-minX)/step)*step,z0:minZ+Math.floor((l.z-l.rz*1.48-minZ)/step)*step,z1:minZ+Math.ceil((l.z+l.rz*1.48-minZ)/step)*step}));

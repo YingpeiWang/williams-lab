@@ -1,5 +1,5 @@
-import {smoothSections} from './airframe-surfaces.js?v=landscape-20261215';
-import {expandCockpits} from './aircraft-expansion.js?v=landscape-20261215';
+import {smoothSections} from './airframe-surfaces.js?v=su57-fix-20261215';
+import {expandCockpits} from './aircraft-expansion.js?v=su57-fix-20261215';
 import * as T from './three.module.js';
 // Coordinates match each authored fuselage; these are visual game-model fits.
 // [front, rear, half-width, rise above skin, layout]

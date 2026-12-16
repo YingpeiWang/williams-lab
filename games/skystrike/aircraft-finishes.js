@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {REFERENCES} from './aircraft-reference.js?v=landscape-20261215';
+import {REFERENCES} from './aircraft-reference.js?v=su57-fix-20261215';
 // Object-space paint avoids stretched textures and keeps camouflage attached to moving wings.
 export function applyLivery(material,id){
  const ref=REFERENCES[id];if(!ref)return;
@@ -23,11 +23,11 @@ export function applyLivery(material,id){
    // Keep pale wing margins and the belly; this is painted silver, not polished chrome.
    vec2 cell=floor(vec2(abs(p.x),p.z)/vec2(.85,.75));
    vec2 q=(cell+.5)*vec2(.85,.75);
-   float edge=(fract(sin(dot(cell,vec2(17.13,43.71)))*43758.54)-.5)*1.5;
-   float spine=step(q.x,1.6+step(-6.0,q.y)*1.5+edge*.35)*step(-13.0,q.y)*step(q.y,15.0);
-   float wing=step(4.0,q.x)*step(q.x,13.5)*step(1.0+q.x*.22+edge,q.y)*step(q.y,10.0+q.x*.18+edge);
-   float aft=step(5.0,q.x)*step(q.x,10.0+edge)*step(14.0+edge,q.y)*step(q.y,18.0);
-   float shoulder=step(q.x,5.7+edge)*step(-6.0+q.x*.5,q.y)*step(q.y,13.0);
+   float felonPatchEdge=(fract(sin(dot(cell,vec2(17.13,43.71)))*43758.54)-.5)*1.5;
+   float spine=step(q.x,1.6+step(-6.0,q.y)*1.5+felonPatchEdge*.35)*step(-13.0,q.y)*step(q.y,15.0);
+   float wing=step(4.0,q.x)*step(q.x,13.5)*step(1.0+q.x*.22+felonPatchEdge,q.y)*step(q.y,10.0+q.x*.18+felonPatchEdge);
+   float aft=step(5.0,q.x)*step(q.x,10.0+felonPatchEdge)*step(14.0+felonPatchEdge,q.y)*step(q.y,18.0);
+   float shoulder=step(q.x,5.7+felonPatchEdge)*step(-6.0+q.x*.5,q.y)*step(q.y,13.0);
    float upper=smoothstep(-.05,.45,normalize(paintNormal).y);
    paint=mix(paint,liveryC,shoulder*upper);
    paint=mix(paint,liveryB,max(spine,max(wing,aft))*upper);

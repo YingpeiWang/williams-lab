@@ -1,5 +1,5 @@
-import {WATER_BODIES,lakeDistance} from './landscape-data.js?v=landscape-20261215';
-import {BASE_LOCATIONS} from './mission.js?v=landscape-20261215';
+import {WATER_BODIES,lakeDistance} from './landscape-data.js?v=su57-fix-20261215';
+import {BASE_LOCATIONS} from './mission.js?v=su57-fix-20261215';
 // Original procedural coastline, in metres. Airport pads stay level for scripted landings.
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
